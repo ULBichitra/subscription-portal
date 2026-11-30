@@ -364,6 +364,7 @@ export interface Customer {
   email: string | null;
   address?: string | null;
   notes?: string | null;
+  ppm_enabled?: boolean;
   tower_count: number;
 }
 
@@ -589,6 +590,11 @@ export const onboardCustomer = async (payload: any): Promise<any> => {
 
 export const deleteCustomer = async (customerId: string): Promise<any> => {
   const response = await api.delete(`/portal/customers/${encodeURIComponent(customerId)}`);
+  return response.data;
+};
+
+export const setHospitalPpm = async (customerId: string, enabled: boolean): Promise<any> => {
+  const response = await api.put(`/portal/hospitals/${encodeURIComponent(customerId)}/ppm`, { enabled });
   return response.data;
 };
 

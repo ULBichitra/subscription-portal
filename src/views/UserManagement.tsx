@@ -13,6 +13,7 @@ import {
 } from '../services/api';
 import type { UserRecord, Customer, Tower } from '../services/api';
 import { useToast } from '../components/ui/ToastProvider';
+import { subscribeRealtime } from '../services/realtime';
 import { 
   Users, 
   UserPlus, 
@@ -238,6 +239,22 @@ const UserManagement: React.FC = () => {
     fetchUsersList();
     fetchCustomersList();
     fetchTowersList();
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubSync = subscribeRealtime(
+      ['portal_data_changed', 'audit_event'],
+      () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          fetchUsersList();
+          fetchCustomersList();
+          fetchTowersList();
+        }, 350);
+      }
+    );
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      unsubSync();
+    };
   }, []);
 
   const handleOpenDrawer = () => {

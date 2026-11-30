@@ -62,22 +62,22 @@ const App: React.FC = () => {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/roi-studio" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><CommercialCalculator /></ProtectedRoute>} />
               <Route path="/commercial-calculator" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><CommercialCalculator /></ProtectedRoute>} />
-              <Route path="/invoices" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager', 'hospital_admin']}><BillingManagement /></ProtectedRoute>} />
-              <Route path="/billing" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager', 'hospital_admin']}><BillingManagement /></ProtectedRoute>} />
+              <Route path="/invoices" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><BillingManagement /></ProtectedRoute>} />
+              <Route path="/billing" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><BillingManagement /></ProtectedRoute>} />
               <Route path="/pricing-config" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><PricingConfiguration /></ProtectedRoute>} />
-              <Route path="/complaints" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager', 'hospital_admin', 'field_support']}><ComplaintsManagement /></ProtectedRoute>} />
+              <Route path="/complaints" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><ComplaintsManagement /></ProtectedRoute>} />
               <Route path="/requests" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><RequestsManagement /></ProtectedRoute>} />
               <Route path="/settings" element={<AccountSettings />} />
               <Route path="/customers" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><CustomerManagement /></ProtectedRoute>} />
-              <Route path="/towers" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager', 'hospital_admin', 'field_support']}><TowerManagement /></ProtectedRoute>} />
-              <Route path="/towers/:towerId" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager', 'hospital_admin', 'field_support']}><TowerDetail /></ProtectedRoute>} />
+              <Route path="/towers" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><TowerManagement /></ProtectedRoute>} />
+              <Route path="/towers/:towerId" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><TowerDetail /></ProtectedRoute>} />
               <Route path="/users" element={<ProtectedRoute allowedRoles={['superadmin']}><UserManagement /></ProtectedRoute>} />
               <Route path="/subscriptions" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><SubscriptionManagement /></ProtectedRoute>} />
               <Route path="/balance" element={<Navigate to="/invoices" replace />} />
-              <Route path="/logs" element={<ProtectedRoute allowedRoles={['superadmin', 'hospital_admin', 'field_support']}><SessionLogs /></ProtectedRoute>} />
+              <Route path="/logs" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><SessionLogs /></ProtectedRoute>} />
               <Route path="/audit" element={<ProtectedRoute allowedRoles={['superadmin']}><AuditTrail /></ProtectedRoute>} />
               <Route path="/rbac" element={<ProtectedRoute allowedRoles={['superadmin']}><RBACMatrix /></ProtectedRoute>} />
-              <Route path="/support" element={<ProtectedRoute allowedRoles={['superadmin', 'field_support']}><FieldSupport /></ProtectedRoute>} />
+              <Route path="/support" element={<ProtectedRoute allowedRoles={['superadmin', 'subscription_manager']}><FieldSupport /></ProtectedRoute>} />
             </Route>
             
             {/* Wildcard Fallback */}

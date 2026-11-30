@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import GlassCard from '../components/ui/GlassCard';
 import Modal from '../components/ui/Modal';
 import Drawer from '../components/ui/Drawer';
+import { subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
 import {
   listBalanceRequests,
@@ -334,6 +335,9 @@ const RequestsManagement: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    const unsubRt = subscribeRealtime(['portal_data_changed'], () => {
+      fetchData();
+    });
 
     const onLeadsUpdated = () => {
       setLeads(loadLeadsFromStorage());
@@ -346,6 +350,7 @@ const RequestsManagement: React.FC = () => {
     window.addEventListener('univlabs:leads-updated', onLeadsUpdated);
     window.addEventListener('univlabs:inquiries-updated', onInquiriesUpdated);
     return () => {
+      unsubRt();
       window.removeEventListener('storage', onLeadsUpdated);
       window.removeEventListener('storage', onInquiriesUpdated);
       window.removeEventListener('univlabs:leads-updated', onLeadsUpdated);

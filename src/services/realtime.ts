@@ -78,8 +78,13 @@ class RealtimeClient {
       wsUrl = `${defaultWs.replace(/\/+$/, '')}/ws`;
     }
 
+    const token = typeof localStorage !== 'undefined' ? (localStorage.getItem('portal_token') || localStorage.getItem('token')) : null;
+    if (!token) return;
+    const sep = wsUrl.includes('?') ? '&' : '?';
+    const authedWsUrl = `${wsUrl}${sep}token=${encodeURIComponent(token)}`;
+
     try {
-      this.ws = new WebSocket(wsUrl);
+      this.ws = new WebSocket(authedWsUrl);
 
       this.ws.onopen = () => {
         this.isConnected = true;
@@ -329,3 +334,8 @@ class RealtimeClient {
 }
 
 export const realtimeClient = new RealtimeClient();
+
+export const subscribeRealtime = (events: string[], handler: RealtimeEventHandler): (() => void) => {
+  const unsubs = events.map((ev) => realtimeClient.on(ev, handler));
+  return () => unsubs.forEach((u) => u());
+};
