@@ -250,7 +250,7 @@ const CustomerManagement: React.FC = () => {
       name: customer.name,
       organization_type: customer.organization_type,
       distributor_id: customer.distributor_id || '',
-      agreement_type: 'POSTPAID',
+      agreement_type: customer.agreement_type || 'POSTPAID',
       contact_person: customer.contact_person || '',
       phone: customer.phone || '',
       email: customer.email || '',
@@ -278,7 +278,7 @@ const CustomerManagement: React.FC = () => {
     try {
       const payload = {
         ...formData,
-        agreement_type: 'POSTPAID',
+        agreement_type: isEditing ? (formData.agreement_type || 'POSTPAID') : 'POSTPAID',
         billing_cycle: formData.billing_cycle || 'MONTHLY'
       };
       if (isEditing) {
@@ -461,22 +461,33 @@ const CustomerManagement: React.FC = () => {
                       >
                         Edit
                       </button>
-                      {isSuperAdmin && (
-                        <button
-                          onClick={async () => {
-                            try {
-                              await setHospitalPpm(customer.customer_id, !customer.ppm_enabled);
-                              addToast(`PPM ${!customer.ppm_enabled ? 'enabled' : 'disabled'} for ${customer.name}`, 'success');
-                              fetchData();
-                            } catch (e: any) {
-                              addToast(e.response?.data?.message || 'Failed to update PPM status', 'error');
-                            }
-                          }}
-                          className={`ml-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${customer.ppm_enabled ? 'text-amber-300 border-amber-500/30 hover:bg-amber-500/10' : 'text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/10'}`}
-                        >
-                          {customer.ppm_enabled ? 'Disable PPM' : 'Enable PPM'}
-                        </button>
-                      )}
+                      {isSuperAdmin && (() => {
+                        const cannotDisablePpm = Boolean(customer.ppm_enabled && (customer.tower_count ?? 0) > 0);
+                        return (
+                          <button
+                            disabled={cannotDisablePpm}
+                            title={cannotDisablePpm ? `Unassign ${customer.tower_count} tower(s) first` : undefined}
+                            onClick={async () => {
+                              try {
+                                await setHospitalPpm(customer.customer_id, !customer.ppm_enabled);
+                                addToast(`PPM ${!customer.ppm_enabled ? 'enabled' : 'disabled'} for ${customer.name}`, 'success');
+                                fetchData();
+                              } catch (e: any) {
+                                addToast(e.response?.data?.message || 'Failed to update PPM status', 'error');
+                              }
+                            }}
+                            className={`ml-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                              cannotDisablePpm
+                                ? 'text-slate-500 border-slate-700/60 cursor-not-allowed opacity-60'
+                                : customer.ppm_enabled
+                                  ? 'text-amber-300 border-amber-500/30 hover:bg-amber-500/10'
+                                  : 'text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/10'
+                            }`}
+                          >
+                            {customer.ppm_enabled ? 'Disable PPM' : 'Enable PPM'}
+                          </button>
+                        );
+                      })()}
                       {isSuperAdmin && (
                         <button 
                           onClick={() => setCustomerToDelete(customer)}
