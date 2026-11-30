@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import GlassCard from '../components/ui/GlassCard';
 import DataTable from '../components/ui/DataTable';
 import EntitySelector from '../components/EntitySelector';
+import { subscribeRealtime } from '../services/realtime';
 import {
   getFieldSupportCodes,
   generateFieldSupportCode,
@@ -61,6 +62,10 @@ const FieldSupport: React.FC = () => {
   useEffect(() => {
     fetchCodes();
     fetchTickets();
+    return subscribeRealtime(['portal_data_changed'], () => {
+      fetchCodes();
+      fetchTickets();
+    });
   }, []);
 
   // Timer effect for OTP countdown

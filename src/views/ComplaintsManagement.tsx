@@ -3,6 +3,7 @@ import GlassCard from '../components/ui/GlassCard';
 import CreateComplaintModal from '../components/CreateComplaintModal';
 import ComplaintDetailModal from '../components/ComplaintDetailModal';
 import EntitySelector from '../components/EntitySelector';
+import { subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
 import {
   listComplaints,
@@ -207,6 +208,9 @@ const ComplaintsManagement: React.FC = () => {
 
   useEffect(() => {
     fetchComplaints();
+    return subscribeRealtime(['portal_data_changed'], () => {
+      fetchComplaints();
+    });
   }, [statusFilter, severityFilter]);
 
   // Derived KPI metrics

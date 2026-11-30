@@ -61,9 +61,10 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
   // Distributors filter
   const distributors = customers.filter(c => c.organization_type === 'DISTRIBUTOR');
 
-  // Hospital Facilities filter (hospitals or customers belonging to selected distributor)
+  // Hospital Facilities filter (PPM-enabled hospitals or customers belonging to selected distributor)
   const hospitalFacilities = customers.filter(c => {
     if (c.organization_type === 'DISTRIBUTOR') return false;
+    if (c.ppm_enabled === false) return false;
     if (distributorId) {
       return c.distributor_id === distributorId || c.organization_type === 'HOSPITAL';
     }

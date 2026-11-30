@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { subscribeRealtime } from '../services/realtime';
 import { 
   CreditCard, 
   Plus, 
@@ -81,6 +82,9 @@ export const BillingManagement: React.FC = () => {
 
   useEffect(() => {
     loadAllData();
+    return subscribeRealtime(['portal_data_changed', 'session_concluded', 'tower_status'], () => {
+      loadAllData();
+    });
   }, []);
 
   useEffect(() => {

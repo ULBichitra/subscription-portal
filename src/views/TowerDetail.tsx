@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import GlassCard from '../components/ui/GlassCard';
 import FieldSupportModal from '../components/FieldSupportModal';
+import { subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
 import {
   type Tower,
@@ -33,6 +34,9 @@ export const TowerDetail: React.FC<{ towerId?: string }> = ({ towerId: propTower
   useEffect(() => {
     if (towerId) {
       loadTower();
+      return subscribeRealtime(['telemetry', 'tower_status', 'session_updated', 'session_concluded', 'portal_data_changed'], () => {
+        loadTower();
+      });
     }
   }, [towerId]);
 

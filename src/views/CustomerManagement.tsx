@@ -11,8 +11,10 @@ import {
   updateTower, 
   getUsers, 
   createUser, 
-  resendUserInvitation 
+  resendUserInvitation,
+  setHospitalPpm
 } from '../services/api';
+import { subscribeRealtime } from '../services/realtime';
 import type { Customer, Tower, UserRecord } from '../services/api';
 import { useToast } from '../components/ui/ToastProvider';
 import { Eye, CheckCircle2, Copy, Check, Users, UserPlus, Radio, AlertCircle, Send, Building, RefreshCw, Trash2, ShieldAlert, Lock } from 'lucide-react';
@@ -103,6 +105,9 @@ const CustomerManagement: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    return subscribeRealtime(['portal_data_changed', 'tower_status'], () => {
+      fetchData();
+    });
   }, []);
 
   const fetchData = async () => {
@@ -414,6 +419,9 @@ const CustomerManagement: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="flex items-center justify-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${customer.ppm_enabled ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-zinc-800 text-zinc-400 border-zinc-700'}`}>
+                          {customer.ppm_enabled ? 'PPM ON' : 'CSM Only'}
+                        </span>
                         <button 
                           onClick={() => handleOpenManageTowers(customer)}
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 transition-all hover:scale-105"
@@ -453,6 +461,22 @@ const CustomerManagement: React.FC = () => {
                       >
                         Edit
                       </button>
+                      {isSuperAdmin && (
+                        <button
+                          onClick={async () => {
+                            try {
+                              await setHospitalPpm(customer.customer_id, !customer.ppm_enabled);
+                              addToast(`PPM ${!customer.ppm_enabled ? 'enabled' : 'disabled'} for ${customer.name}`, 'success');
+                              fetchData();
+                            } catch (e: any) {
+                              addToast(e.response?.data?.message || 'Failed to update PPM status', 'error');
+                            }
+                          }}
+                          className={`ml-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${customer.ppm_enabled ? 'text-amber-300 border-amber-500/30 hover:bg-amber-500/10' : 'text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/10'}`}
+                        >
+                          {customer.ppm_enabled ? 'Disable PPM' : 'Enable PPM'}
+                        </button>
+                      )}
                       {isSuperAdmin && (
                         <button 
                           onClick={() => setCustomerToDelete(customer)}

@@ -35,8 +35,15 @@ const AuditTrail: React.FC = () => {
       setEvents(prev => [formatted, ...prev]);
     });
 
+    const unsubData = realtimeClient.on('portal_data_changed', (p: any) => {
+      if (!p?.resource || p.resource === 'audit' || p.resource === 'sessions') {
+        fetchAuditEvents();
+      }
+    });
+
     return () => {
       unsubAudit();
+      unsubData();
     };
   }, []);
 

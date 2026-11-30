@@ -6,24 +6,30 @@ interface ProtectedRouteProps {
   children: React.ReactElement;
 }
 
+const COMPANY_ROLES = ['superadmin', 'subscription_manager'];
+
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, children }) => {
   const token = localStorage.getItem('portal_token');
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && allowedRoles.length > 0) {
-    let userRole = '';
-    try {
-      const user = JSON.parse(localStorage.getItem('portal_user') || '{}');
-      userRole = user.role || '';
-    } catch {
-      userRole = '';
-    }
+  let userRole = '';
+  try {
+    const user = JSON.parse(localStorage.getItem('portal_user') || '{}');
+    userRole = user.role || '';
+  } catch {
+    userRole = '';
+  }
 
-    if (!allowedRoles.includes(userRole)) {
-      return <Navigate to="/dashboard" replace />;
-    }
+  if (!COMPANY_ROLES.includes(userRole)) {
+    localStorage.removeItem('portal_token');
+    localStorage.removeItem('portal_user');
+    return <Navigate to="/login?reason=company_only" replace />;
+  }
+
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;

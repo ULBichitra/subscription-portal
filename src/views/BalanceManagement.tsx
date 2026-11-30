@@ -3,6 +3,7 @@ import GlassCard from '../components/ui/GlassCard';
 import DataTable from '../components/ui/DataTable';
 import Drawer from '../components/ui/Drawer';
 import { useToast } from '../components/ui/ToastProvider';
+import { subscribeRealtime } from '../services/realtime';
 import { 
   getTowers, 
   getRecharges, 
@@ -272,11 +273,26 @@ const BalanceManagement: React.FC = () => {
   useEffect(() => {
     fetchTowers();
     fetchBalanceRequestsList();
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubSync = subscribeRealtime(
+      ['session_concluded', 'portal_data_changed', 'audit_event'],
+      () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          fetchTowers();
+          fetchBalanceRequestsList();
+        }, 350);
+      }
+    );
     const interval = setInterval(() => {
       fetchTowers();
       fetchBalanceRequestsList();
     }, 8000);
-    return () => clearInterval(interval);
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      unsubSync();
+      clearInterval(interval);
+    };
   }, []);
 
   const fetchBalanceRequestsList = async () => {

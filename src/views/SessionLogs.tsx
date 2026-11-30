@@ -3,7 +3,7 @@ import GlassCard from '../components/ui/GlassCard';
 import DataTable from '../components/ui/DataTable';
 import { getSessions, getSystemLogs } from '../services/api';
 import type { Session, SystemLogEntry } from '../services/api';
-import { realtimeClient } from '../services/realtime';
+import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
 import { FileText, Activity, RefreshCw, Download, Database, Search } from 'lucide-react';
 
@@ -73,12 +73,26 @@ const SessionLogs: React.FC = () => {
       });
     };
 
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        fetchSessions();
+      }, 350);
+    };
+
     const unsubUpd = realtimeClient.on('session_updated', handleSessionEvent);
     const unsubEnd = realtimeClient.on('session_concluded', handleSessionEvent);
+    const unsubSync = subscribeRealtime(
+      ['session_updated', 'session_concluded', 'portal_data_changed', 'audit_event'],
+      scheduleRefresh
+    );
 
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
       unsubUpd();
       unsubEnd();
+      unsubSync();
     };
   }, []);
 

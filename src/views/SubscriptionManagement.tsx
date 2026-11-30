@@ -6,6 +6,7 @@ import DataTable from '../components/ui/DataTable';
 import StatusDonutChart from '../components/ui/StatusDonutChart';
 import { getSubscriptions, approveSubscription, suspendSubscription, extendLease } from '../services/api';
 import type { Subscription } from '../services/api';
+import { subscribeRealtime } from '../services/realtime';
 
 const SubscriptionManagement: React.FC = () => {
   const currentUser = JSON.parse(localStorage.getItem("portal_user") || "{}");
@@ -33,6 +34,9 @@ const SubscriptionManagement: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    return subscribeRealtime(['portal_data_changed', 'tower_status', 'session_concluded'], () => {
+      fetchData();
+    });
   }, []);
 
   const fetchData = async () => {

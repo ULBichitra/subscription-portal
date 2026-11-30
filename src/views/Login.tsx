@@ -17,6 +17,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import { login, loginWithGoogle, requestForgotPassword } from '../services/api';
+import { realtimeClient } from '../services/realtime';
 
 const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
   <svg className={className} viewBox="0 0 24 24">
@@ -249,9 +250,17 @@ const Login: React.FC = () => {
     setError('');
     try {
       await login(username, password);
+      const user = JSON.parse(localStorage.getItem('portal_user') || '{}');
+      if (!['superadmin', 'subscription_manager'].includes(user.role)) {
+        localStorage.removeItem('portal_token');
+        localStorage.removeItem('portal_user');
+        setError('Access denied: Subscription Portal is restricted to UnivLabs Superadmin & Subscription Manager. Hospital users must sign in via Intralink.');
+        return;
+      }
+      realtimeClient.connect();
       navigate(redirectTarget);
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Authentication rejected. Verify credentials or role clearance.');
+      setError(err.response?.data?.message || err.response?.data?.detail || 'Authentication rejected. Verify credentials or role clearance.');
     } finally {
       setIsSubmitting(false);
     }

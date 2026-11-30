@@ -7,7 +7,7 @@ import AreaChart from '../components/ui/AreaChart';
 import BarChart from '../components/ui/BarChart';
 import { getTowers, getSubscriptions, getSessions, getAnalyticsSummary, getCustomers } from '../services/api';
 import type { Tower, Subscription, Session, AnalyticsSummaryResponse } from '../services/api';
-import { realtimeClient } from '../services/realtime';
+import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import {
   Activity,
   Receipt,
@@ -261,6 +261,10 @@ const Dashboard: React.FC = () => {
           };
           return updated;
         } else {
+          // Do not synthesize an incomplete tower row with customer_id: null from a bare telemetry tick before REST load
+          if (payload.status === undefined && payload.customer_id === undefined) {
+            return prev;
+          }
           // RBAC isolation: customer roles must never append foreign or unassigned towers
           if (isHospitalAdmin && payload.customer_id !== currentUser.customer_id) {
             return prev;
@@ -475,6 +479,18 @@ const Dashboard: React.FC = () => {
       }
     });
 
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        fetchDashboardData();
+      }, 350);
+    };
+    const unsubPortalSync = subscribeRealtime(
+      ['session_updated', 'session_concluded', 'portal_data_changed', 'audit_event'],
+      scheduleRefresh
+    );
+
     const unsubConnection = realtimeClient.on('connection_status', (data: any) => {
       const connected = Boolean(data?.connected);
       setIsLiveStreamActive(connected);
@@ -489,11 +505,13 @@ const Dashboard: React.FC = () => {
     });
 
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
       unsubTelemetry();
       unsubTelemetryTick();
       unsubTowerStatus();
       unsubSessionUpdated();
       unsubSessionConcluded();
+      unsubPortalSync();
       unsubConnection();
     };
   }, [fetchDashboardData]);

@@ -19,7 +19,7 @@ import {
   updateTowerCustomer
 } from '../services/api';
 import type { Tower, Subscription, Customer, AssignPlanPayload } from '../services/api';
-import { realtimeClient } from '../services/realtime';
+import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import { Building, Radio, RotateCcw, Search, Cpu } from 'lucide-react';
 
 const formatHMS = (totalSeconds: number | null | undefined): string => {
@@ -453,12 +453,25 @@ const TowerManagement: React.FC = () => {
       }
     });
 
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubPortalSync = subscribeRealtime(
+      ['portal_data_changed', 'audit_event'],
+      () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          fetchData();
+        }, 350);
+      }
+    );
+
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
       unsubTelemetry();
       unsubTelemetryTick();
       unsubStatus();
       unsubSessionUpdated();
       unsubSessionConcluded();
+      unsubPortalSync();
       unsubConnection();
     };
   }, [fetchData]);
@@ -1384,7 +1397,7 @@ const TowerManagement: React.FC = () => {
               className="w-full bg-zinc-900 text-zinc-100 border border-zinc-700 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
             >
               <option value="" className="bg-zinc-900 text-zinc-100">-- None / Unassigned Hospital --</option>
-              {customers.filter(c => c.organization_type !== 'DISTRIBUTOR').map(c => (
+              {customers.filter(c => c.organization_type !== 'DISTRIBUTOR' && c.ppm_enabled !== false).map(c => (
                 <option key={c.customer_id} value={c.customer_id} className="bg-zinc-900 text-zinc-100">
                   {c.name} ({c.customer_id}) - {c.organization_type}
                 </option>
@@ -1630,7 +1643,7 @@ const TowerManagement: React.FC = () => {
               className="w-full bg-zinc-900 text-zinc-100 border border-zinc-700 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="" className="bg-zinc-900 text-zinc-100">-- None / Unassigned Facility --</option>
-              {customers.filter(c => c.organization_type !== 'DISTRIBUTOR').map(c => (
+              {customers.filter(c => c.organization_type !== 'DISTRIBUTOR' && c.ppm_enabled !== false).map(c => (
                 <option key={c.customer_id} value={c.customer_id} className="bg-zinc-900 text-zinc-100">
                   {c.name} ({c.customer_id}) - {c.organization_type}
                 </option>

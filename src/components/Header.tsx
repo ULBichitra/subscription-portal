@@ -15,6 +15,7 @@ import {
   Menu
 } from 'lucide-react';
 import { logout, getPortalNotifications, type PortalNotification } from '../services/api';
+import { subscribeRealtime } from '../services/realtime';
 import ChangePasswordModal from './ChangePasswordModal';
 import PwaInstallPrompt from './PwaInstallPrompt';
 
@@ -140,6 +141,17 @@ const Header: React.FC<HeaderProps> = ({ user, remainingSeconds: propRemainingSe
     fetchNotificationData();
     loadDemoLeads();
 
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubSync = subscribeRealtime(
+      ['session_concluded', 'portal_data_changed', 'audit_event'],
+      () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          fetchNotificationData();
+        }, 350);
+      }
+    );
+
     const interval = setInterval(() => {
       fetchNotificationData();
       loadDemoLeads();
@@ -150,6 +162,8 @@ const Header: React.FC<HeaderProps> = ({ user, remainingSeconds: propRemainingSe
     window.addEventListener('univlabs:leads-updated', onStorageOrCustom);
 
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      unsubSync();
       clearInterval(interval);
       window.removeEventListener('storage', onStorageOrCustom);
       window.removeEventListener('univlabs:leads-updated', onStorageOrCustom);
