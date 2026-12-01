@@ -606,8 +606,11 @@ const TowerManagement: React.FC = () => {
       if (filterDistributorId && tower.distributor_id !== filterDistributorId) return false;
       if (filterCustomerId && tower.customer_id !== filterCustomerId) return false;
 
-      const matchesSearch = tower.tower_id.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            (tower.customer_id || '').toLowerCase().includes(searchQuery.toLowerCase());
+      const q = searchQuery.toLowerCase();
+      const matchesSearch = tower.tower_id.toLowerCase().includes(q) ||
+                            (tower.customer_id || '').toLowerCase().includes(q) ||
+                            (tower.hub_id || '').toLowerCase().includes(q) ||
+                            (tower.serial_number || '').toLowerCase().includes(q);
 
       const isOnline = Boolean(tower.is_online);
       const isSurgeryActive = Boolean(isOnline && tower.is_surgery_active);
@@ -882,7 +885,7 @@ const TowerManagement: React.FC = () => {
             <Search className="h-4 w-4 absolute left-3.5 top-1/2 transform -translate-y-1/2 text-zinc-400" />
             <input 
               type="text" 
-              placeholder="Search by Tower ID, Serial, Model..." 
+              placeholder="Search by Tower ID, Hub ID, Serial, Model..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-black/40 border border-zinc-800 focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/40 text-zinc-100 placeholder-zinc-500 rounded-xl pl-10 pr-4 py-2.5 transition-colors text-sm"
