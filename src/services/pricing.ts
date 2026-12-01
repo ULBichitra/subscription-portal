@@ -28,29 +28,40 @@ export const resolveTowerPricing = (
   towerOrId?: Tower | string | null,
   towerList?: Tower[]
 ): TowerPricingRate => {
-  let modelStr = 'LUMINA';
+  let modelStr = 'PENDING_HUB';
 
   if (towerOrId) {
     if (typeof towerOrId === 'object') {
       const candidate = (towerOrId.model || '').toUpperCase();
       if (candidate.includes('SPECTRA') || candidate.includes('FLUOR')) {
         modelStr = 'SPECTRA';
-      } else {
+      } else if (candidate.includes('LUMINA')) {
         modelStr = 'LUMINA';
       }
     } else if (typeof towerOrId === 'string') {
       const tid = towerOrId.trim();
-      // Check if string directly matches a known model
       if (tid.toUpperCase().includes('SPECTRA') || tid.toUpperCase().includes('FLUOR')) {
         modelStr = 'SPECTRA';
+      } else if (tid.toUpperCase().includes('LUMINA')) {
+        modelStr = 'LUMINA';
       } else if (towerList && towerList.length > 0) {
         const found = towerList.find(t => t.tower_id === tid);
-        if (found) {
-          const candidate = (found.model || '').toUpperCase();
-          modelStr = (candidate.includes('SPECTRA') || candidate.includes('FLUOR')) ? 'SPECTRA' : 'LUMINA';
+        if (found?.model) {
+          const candidate = found.model.toUpperCase();
+          if (candidate.includes('SPECTRA') || candidate.includes('FLUOR')) modelStr = 'SPECTRA';
+          else if (candidate.includes('LUMINA')) modelStr = 'LUMINA';
         }
       }
     }
+  }
+
+  if (modelStr === 'PENDING_HUB') {
+    return {
+      model: 'PENDING_HUB',
+      displayName: 'Pending Hub Connection',
+      ratePerMin: 0,
+      ratePerHour: 0,
+    };
   }
 
   const config = DEFAULT_PRICING_CONFIGS[modelStr] || DEFAULT_PRICING_CONFIGS.LUMINA;

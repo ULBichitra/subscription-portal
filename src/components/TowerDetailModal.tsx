@@ -7,6 +7,7 @@ import {
   type Session,
   getSessions,
   reactivateTower,
+  replaceTowerPc,
 } from '../services/api';
 import { resolveTowerPricing } from '../services/pricing';
 import { realtimeClient } from '../services/realtime';
@@ -88,6 +89,8 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [sessions, setSessions] = useState<Session[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState<boolean>(false);
+  const [replacePcTargetId, setReplacePcTargetId] = useState<string>('');
+  const [isReplacingPc, setIsReplacingPc] = useState<boolean>(false);
 
   const isSubscriptionManager =
     userRole === 'superadmin' || userRole === 'subscription_manager';
@@ -236,8 +239,12 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono font-bold text-lg text-white">{tower.tower_id}</span>
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-mono">
-                  {tower.model || 'SPECTRA ICG 4K'}
+                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full border font-mono ${
+                  tower.model
+                    ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                    : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                }`}>
+                  {tower.model || 'Pending Hub'}
                 </span>
                 <span
                   className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${
@@ -479,7 +486,11 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-gray-400 block text-[11px]">Model Reference</span>
-                    <span className="font-mono text-white font-medium">{tower.model || 'CCP-TOWER-PRO'}</span>
+                    <span className="font-mono text-white font-medium">{tower.model || 'Pending Hub'}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block text-[11px]">Embedded Hub ID</span>
+                    <span className="font-mono text-white font-medium">{tower.hub_id || 'Unlinked'}</span>
                   </div>
                   <div>
                     <span className="text-gray-400 block text-[11px]">Serial Number</span>
@@ -500,6 +511,43 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                     </span>
                   </div>
                 </div>
+                {isSubscriptionManager && tower.status !== 'RETIRED' && (
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <span className="text-[11px] text-gray-400 block">Transfer / Replace Medical PC</span>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={replacePcTargetId}
+                        onChange={(e) => setReplacePcTargetId(e.target.value)}
+                        placeholder="Target new tower_id (e.g. TWR_009)"
+                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white"
+                      />
+                      <button
+                        type="button"
+                        disabled={isReplacingPc || !replacePcTargetId.trim()}
+                        onClick={async () => {
+                          const targetId = replacePcTargetId.trim();
+                          if (!targetId) return;
+                          setIsReplacingPc(true);
+                          try {
+                            await replaceTowerPc(tower.tower_id, targetId);
+                            addToast(`Transferred subscription from ${tower.tower_id} to ${targetId}`, 'success');
+                            setReplacePcTargetId('');
+                            onTowerUpdated?.();
+                            onClose();
+                          } catch (err: any) {
+                            addToast(err?.response?.data?.detail || err?.message || 'PC transfer failed', 'error');
+                          } finally {
+                            setIsReplacingPc(false);
+                          }
+                        }}
+                        className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                      >
+                        {isReplacingPc ? 'Moving...' : 'Replace PC'}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

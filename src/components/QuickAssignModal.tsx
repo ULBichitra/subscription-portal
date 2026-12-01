@@ -117,11 +117,13 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
               <div className="flex items-center gap-2">
                 <span className="text-white font-mono font-bold text-base">{activeTower.tower_id}</span>
                 <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-md border ${
-                  (activeTower.model || 'LUMINA').toUpperCase() === 'SPECTRA'
+                  !activeTower.model
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                    : activeTower.model.toUpperCase().includes('SPECTRA')
                     ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
                     : 'bg-purple-500/20 text-purple-300 border-purple-500/30'
                 }`}>
-                  {activeTower.model || 'LUMINA'}
+                  {activeTower.model || 'Pending Hub'}
                 </span>
               </div>
               {activeTower.serial_number && (
@@ -147,7 +149,7 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
             >
               {unassignedTowers.map(t => (
                 <option key={t.tower_id} value={t.tower_id} className="bg-zinc-900 text-zinc-100">
-                  {t.tower_id} ({t.model || 'LUMINA'})
+                  {t.tower_id} ({t.model || 'Pending Hub'})
                 </option>
               ))}
             </select>
@@ -259,6 +261,13 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
           </div>
         )}
 
+        {activeTower && !activeTower.model && (
+          <div className="p-3 bg-amber-500/15 border border-amber-500/40 rounded-lg text-amber-200 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-amber-400" />
+            <span>Embedded Hub not yet connected — exact tower model (LUMINA / SPECTRA) is required before commercial plan activation.</span>
+          </div>
+        )}
+
         {/* Error message */}
         {errorMessage && (
           <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-300 text-xs flex items-center gap-2">
@@ -279,7 +288,7 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
           </button>
           <button
             type="submit"
-            disabled={isSubmitting || !activeTower}
+            disabled={isSubmitting || !activeTower || !activeTower.model}
             className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors shadow-lg shadow-blue-900/30 flex items-center gap-1.5"
           >
             <Zap className="w-4 h-4" />

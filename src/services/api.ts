@@ -268,7 +268,9 @@ export interface Tower {
   customer_phone?: string;
   customer_email?: string;
   serial_number: string | null;
+  hub_id?: string | null;
   model: string | null;
+  metadata?: { previous_tower_id?: string; pc_swap_detected_at?: string } | null;
   status: string;
   is_online: boolean;
   live_balance_sec: number | null;
@@ -2107,6 +2109,23 @@ export const submitResetPassword = async (token: string, new_password: string) =
 export const submitChangePassword = async (current_password: string, new_password: string) => {
   const response = await api.post('/portal/auth/change-password', { current_password, new_password });
   return response.data;
+};
+
+export const replaceTowerPc = async (oldTowerId: string, newTowerId: string) => {
+  try {
+    const response = await api.post(`/portal/towers/${encodeURIComponent(oldTowerId)}/replace-pc`, {
+      new_tower_id: newTowerId,
+    });
+    return response.data;
+  } catch (err: any) {
+    if (err?.response?.status === 404) {
+      const response = await api.post(`/admin/towers/${encodeURIComponent(oldTowerId)}/replace-pc`, {
+        new_tower_id: newTowerId,
+      });
+      return response.data;
+    }
+    throw err;
+  }
 };
 
 export default api;

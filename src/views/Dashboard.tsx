@@ -858,7 +858,7 @@ const Dashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-base font-extrabold text-white tracking-wider">{tower.tower_id}</span>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                            {tower.model || 'CCP-LUMINA'}
+                            {tower.model || 'Pending Hub'}
                           </span>
                         </div>
                         <p className="text-xs text-cyan-300/90 font-medium mt-0.5 flex items-center gap-1.5">

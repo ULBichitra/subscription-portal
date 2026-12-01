@@ -111,7 +111,7 @@ export const TowerDetail: React.FC<{ towerId?: string }> = ({ towerId: propTower
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-1">
-            Model: <span className="text-zinc-200">{tower.model || 'SPECTRA ICG'}</span> | S/N: <span className="font-mono text-zinc-300">{tower.serial_number || 'N/A'}</span>
+            Model: <span className="text-zinc-200">{tower.model || 'Pending Hub'}</span> | S/N: <span className="font-mono text-zinc-300">{tower.serial_number || 'N/A'}</span>
           </p>
         </div>
 

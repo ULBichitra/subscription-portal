@@ -214,7 +214,7 @@ export const FieldSupportModal: React.FC<FieldSupportModalProps> = ({ isOpen, on
                 </span>
               </div>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Model: <span className="text-zinc-200">{tower.model || 'SPECTRA ICG'}</span> | Role: <span className="font-mono text-amber-300">field_technician</span>
+                Model: <span className="text-zinc-200">{tower.model || 'Pending Hub'}</span> | Role: <span className="font-mono text-amber-300">field_technician</span>
               </p>
             </div>
           </div>

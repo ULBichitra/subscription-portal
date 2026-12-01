@@ -16,7 +16,8 @@ import {
   unassignTower,
   assignLease,
   suspendTower,
-  updateTowerCustomer
+  updateTowerCustomer,
+  replaceTowerPc
 } from '../services/api';
 import type { Tower, Subscription, Customer, AssignPlanPayload } from '../services/api';
 import { realtimeClient, subscribeRealtime } from '../services/realtime';
@@ -962,7 +963,9 @@ const TowerManagement: React.FC = () => {
           const hasCust = Boolean(tower.customer_id);
           const deployBadge = getDeploymentBadge(hasDist, hasCust);
           const peripherals = tower.peripherals || { camera: false, light: false, pump: false, insufflator: false };
-          const isSpectra = (tower.model || 'LUMINA').toUpperCase().includes('SPECTRA');
+          const hasModel = Boolean(tower.model);
+          const isSpectra = hasModel && (tower.model || '').toUpperCase().includes('SPECTRA');
+          const prevSwapTowerId = tower.metadata?.previous_tower_id;
 
           return (
             <div
@@ -979,12 +982,19 @@ const TowerManagement: React.FC = () => {
                       </span>
                       {/* Luminous Model Badge */}
                       <span className={`px-2.5 py-0.5 text-[11px] font-bold tracking-wider rounded-full border ${
-                        isSpectra
+                        !hasModel
+                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                          : isSpectra
                           ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300'
                           : 'bg-purple-500/15 border-purple-500/30 text-purple-300'
                       }`}>
-                        {isSpectra ? 'SPECTRA ICG 4K' : 'LUMINA 4K UHD'}
+                        {!hasModel ? 'Pending Hub' : isSpectra ? 'SPECTRA ICG 4K' : 'LUMINA 4K UHD'}
                       </span>
+                      {tower.hub_id && (
+                        <span className="px-2 py-0.5 text-[10px] font-mono rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700">
+                          Hub: {tower.hub_id}
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-xs text-zinc-400 flex items-center gap-2 flex-wrap pt-0.5">
@@ -1002,6 +1012,25 @@ const TowerManagement: React.FC = () => {
                           <Building className="w-3 h-3 text-amber-400" />
                           <span className="truncate max-w-[120px]">Dist: {tower.distributor_name || customers.find(c => c.customer_id === tower.distributor_id)?.name || tower.distributor_id}</span>
                         </span>
+                      )}
+                      {(tower.status === 'UNASSIGNED' || !tower.customer_id) && prevSwapTowerId && canModifyPlans && (
+                        <button
+                          type="button"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            if (!confirm(`PC swap detected: migrate customer & active subscription from ${prevSwapTowerId} to ${tower.tower_id}?`)) return;
+                            try {
+                              await replaceTowerPc(prevSwapTowerId, tower.tower_id);
+                              fetchData();
+                            } catch (err: any) {
+                              alert(err?.response?.data?.detail || err?.message || 'Failed to migrate PC subscription');
+                            }
+                          }}
+                          className="text-[10px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold px-2.5 py-1 rounded-lg border border-emerald-500/40 transition-colors flex items-center gap-1 cursor-pointer"
+                          title={`PC Swap Detected (previous: ${prevSwapTowerId})`}
+                        >
+                          Migrate from {prevSwapTowerId}
+                        </button>
                       )}
                       {(tower.status === 'UNASSIGNED' || !tower.customer_id) && !isHospitalAdmin && (
                         <button
