@@ -235,7 +235,7 @@ export const BillingManagement: React.FC = () => {
 
       const req: CreateInvoiceRequest = {
         customerId: genCustomerId,
-        customerName: selectedCustomer?.name || 'Hospital Institution',
+        customerName: selectedCustomer?.name || 'Unassigned / System',
         customerGstin: selectedCustomer?.contact_person ? '07AAAAA0000A1Z5' : '07AAAAA9999Z1Z1',
         customerAddress: 'Department of Biomedical Engineering, Main Hospital Campus',
         towerId: genTowerId,
@@ -626,7 +626,7 @@ export const BillingManagement: React.FC = () => {
 
                     {/* Customer */}
                     <td className="py-4 px-4">
-                      <p className="font-bold text-white text-sm">{inv.customerName || (inv as any).customer_name || customers.find(c => c.customer_id === (inv.customerId || (inv as any).customer_id))?.name || (inv.customerId || (inv as any).customer_id) || 'Hospital Institution'}</p>
+                      <p className="font-bold text-white text-sm">{inv.customerName || (inv as any).customer_name || customers.find(c => c.customer_id === (inv.customerId || (inv as any).customer_id))?.name || (inv.customerId || (inv as any).customer_id) || 'Unassigned / System'}</p>
                       <p className="text-[10px] text-gray-400 font-mono mt-0.5">GSTIN: {inv.customerGstin || (inv as any).customer_gstin || 'N/A'}</p>
                     </td>
 

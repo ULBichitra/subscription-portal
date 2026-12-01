@@ -1760,7 +1760,7 @@ export const normalizeInvoice = (raw: any): Invoice => {
     id: raw.id || raw.invoice_id || raw.invoiceId || raw.invoiceNumber || String(raw._id || ''),
     invoiceNumber: raw.invoiceNumber || raw.invoice_number || raw.id,
     customerId: raw.customerId || raw.customer_id || (raw.hospitalId ? String(raw.hospitalId) : 'UNASSIGNED'),
-    customerName: raw.customerName || raw.customer_name || raw.customer_id || 'Hospital Institution',
+    customerName: raw.customerName || raw.customer_name || raw.customer_id || 'Unassigned / System',
     customerGstin: raw.customerGstin || raw.customer_gstin || '07AAAAA0000A1Z5',
     customerAddress: raw.customerAddress || raw.customer_address || 'Main Hospital Campus',
     towerId: raw.towerId || raw.tower_id || 'TOWER-001',
