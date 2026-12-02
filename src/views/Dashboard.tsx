@@ -1333,11 +1333,11 @@ const Dashboard: React.FC = () => {
                       <span>Procedure Idle</span>
                       <span className="font-mono text-zinc-300 font-medium">
                         {tower.customer_usage_seconds != null
-                          ? `${Math.round(Number(tower.customer_usage_seconds) / 60)}m usage`
+                          ? `${formatElapsedTime(Number(tower.customer_usage_seconds))} usage`
                           : (tower.total_usage_seconds != null
-                              ? `${Math.round(Number(tower.total_usage_seconds) / 60)}m usage`
+                              ? `${formatElapsedTime(Number(tower.total_usage_seconds))} usage`
                               : (tower.lifetime_surgery_seconds != null
-                                  ? `${Math.round(Number(tower.lifetime_surgery_seconds) / 60)}m usage`
+                                  ? `${formatElapsedTime(Number(tower.lifetime_surgery_seconds))} usage`
                                   : (tower.running_hours ? `${tower.running_hours}h total` : 'Ready')))}
                       </span>
                     </div>
