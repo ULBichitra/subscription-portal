@@ -749,109 +749,30 @@ export const BillingManagement: React.FC = () => {
                 />
               </div>
 
-              {/* Billing Month & Surgeries */}
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Billing Month:</label>
-                  <input
-                    type="month"
-                    value={genBillingMonth}
-                    onChange={(e) => setGenBillingMonth(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-medium focus:border-blue-500 focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Surgeries Completed:</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="5000"
-                    value={genSurgeriesCount}
-                    onChange={(e) => setGenSurgeriesCount(Math.min(5000, Math.max(0, Number(e.target.value))))}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-mono font-bold focus:border-blue-500 focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Total Optical Mins:</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="300000"
-                    value={genTotalMinutes}
-                    onChange={(e) => setGenTotalMinutes(Math.min(300000, Math.max(0, Number(e.target.value))))}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-mono font-bold focus:border-blue-500 focus:outline-none"
-                    required
-                  />
-                </div>
+              {/* Billing Month (Authoritative DB Usage Billing) */}
+              <div>
+                <label className="font-bold text-gray-300 block mb-1">Billing Month:</label>
+                <input
+                  type="month"
+                  value={genBillingMonth}
+                  onChange={(e) => setGenBillingMonth(e.target.value)}
+                  className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-medium focus:border-blue-500 focus:outline-none"
+                  required
+                />
               </div>
 
-              {/* Rates per minute */}
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Base Rate (₹/min):</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="10000"
-                    value={genBaseRate}
-                    onChange={(e) => setGenBaseRate(Math.max(0, Number(e.target.value)))}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-mono font-bold focus:border-blue-500 focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Incremental Rate (₹/min):</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="10000"
-                    value={genIncRate}
-                    onChange={(e) => setGenIncRate(Math.max(0, Number(e.target.value)))}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-cyan-400 font-mono font-bold focus:border-blue-500 focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-gray-300 block mb-1">Negotiated Discount (%):</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={genDiscountPct}
-                    onChange={(e) => setGenDiscountPct(Math.min(100, Math.max(0, Number(e.target.value))))}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-white/15 rounded-xl text-white font-mono focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Summary Pre-calculation Box */}
               <div className="p-4 rounded-xl bg-blue-950/40 border border-blue-500/20 text-xs space-y-1.5">
                 <div className="flex justify-between text-gray-300">
-                  <span>HSN/SAC Code:</span>
-                  <span className="font-mono font-bold text-white">997312</span>
+                  <span>Billing Engine:</span>
+                  <span className="font-semibold text-white">Freedom Plan Postpaid (Authoritative DB Sessions)</span>
                 </div>
                 <div className="flex justify-between text-gray-300">
-                  <span>Estimated Taxable Subtotal:</span>
-                  <span className="font-mono font-bold text-white">
-                    ₹{((genTotalMinutes * genBaseRate) * (1 - genDiscountPct / 100)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </span>
+                  <span>HSN / SAC Code:</span>
+                  <span className="font-mono font-bold text-white">997312 (18% GST)</span>
                 </div>
-                <div className="flex justify-between text-gray-300">
-                  <span>Estimated GST (18%):</span>
-                  <span className="font-mono text-cyan-300">
-                    ₹{(((genTotalMinutes * genBaseRate) * (1 - genDiscountPct / 100)) * 0.18).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="flex justify-between pt-1.5 border-t border-blue-500/20 font-bold text-sm text-white">
-                  <span>Estimated Total Amount:</span>
-                  <span className="font-mono text-emerald-400">
-                    ₹{(((genTotalMinutes * genBaseRate) * (1 - genDiscountPct / 100)) * 1.18).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </span>
-                </div>
+                <p className="text-[11px] text-gray-400 pt-1">
+                  Minutes, surgery count, pro-rata caps, and CMC are computed server-side from clinical sessions logged for the selected tower and month.
+                </p>
               </div>
 
               <div>

@@ -1607,15 +1607,12 @@ export interface RecordPaymentRequest {
   notes?: string;
 }
 
-export const generateSha256Checksum = (content: string): string => {
-  let hash = 0;
-  for (let i = 0; i < content.length; i++) {
-    const char = content.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash |= 0;
-  }
-  const hex = Math.abs(hash).toString(16).padStart(8, '0');
-  return `0x${hex}7f8a9e2d5c3b1a4f6e8d0c2b4a6f8e0d2c4b6a8e0f2d4c6b8a0e2f4d6c8b0a2f`.slice(0, 66);
+export const generateSha256Checksum = async (content: string): Promise<string> => {
+  const bytes = new TextEncoder().encode(content);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 };
 
 export const normalizeLineItem = (item: any): InvoiceLineItem => {

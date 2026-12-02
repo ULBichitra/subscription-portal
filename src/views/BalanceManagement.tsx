@@ -433,7 +433,7 @@ const BalanceManagement: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const seal = generateSha256Checksum(`${requestForm.tower_id}|${totalMinutes}|${requestForm.signer_name}|${Date.now()}`);
+      const seal = await generateSha256Checksum(`${requestForm.tower_id}|${totalMinutes}|${requestForm.signer_name}|${Date.now()}`);
       await requestBalance({
         tower_id: requestForm.tower_id,
         requested_minutes: totalMinutes,

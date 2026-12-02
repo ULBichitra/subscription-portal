@@ -459,11 +459,12 @@ const LandingPage: React.FC = () => {
         urgency: leadForm.urgency,
         notes: leadForm.notes,
       });
-      if (resp?.tracking_id) {
-        referenceId = resp.tracking_id;
+      if (resp?.id || resp?.tracking_id) {
+        referenceId = resp.id || resp.tracking_id;
       }
-    } catch (apiErr) {
-      console.warn('Backend API submission unreachable, falling back to local client store:', apiErr);
+    } catch (apiErr: any) {
+      setFormError(apiErr?.response?.data?.message || 'Unable to submit demo request. Please try again.');
+      return;
     }
 
     const newLead: ClinicalLead = {
@@ -482,15 +483,6 @@ const LandingPage: React.FC = () => {
       status: 'PENDING_REVIEW',
       createdAt: new Date().toISOString()
     };
-
-    try {
-      const stored = localStorage.getItem('univlabs_clinical_leads');
-      const leadsList: ClinicalLead[] = stored ? JSON.parse(stored) : [];
-      leadsList.unshift(newLead);
-      localStorage.setItem('univlabs_clinical_leads', JSON.stringify(leadsList));
-    } catch (err) {
-      console.error('Failed to save clinical lead to localStorage', err);
-    }
 
     setSubmittedLead(newLead);
     setIsConfirmModalOpen(true);
@@ -532,11 +524,12 @@ const LandingPage: React.FC = () => {
         institution: inquiryForm.organization,
         message: inquiryForm.message,
       });
-      if (resp?.tracking_id) {
-        referenceId = resp.tracking_id;
+      if (resp?.id || resp?.tracking_id) {
+        referenceId = resp.id || resp.tracking_id;
       }
-    } catch (apiErr) {
-      console.warn('Backend API inquiry submission unreachable, falling back to local client store:', apiErr);
+    } catch (apiErr: any) {
+      setInquiryError(apiErr?.response?.data?.message || 'Unable to submit inquiry. Please try again.');
+      return;
     }
 
     const newInquiry: GeneralInquiry = {
@@ -552,15 +545,6 @@ const LandingPage: React.FC = () => {
       status: 'RECEIVED',
       createdAt: new Date().toISOString()
     };
-
-    try {
-      const stored = localStorage.getItem('univlabs_general_inquiries');
-      const inqList: GeneralInquiry[] = stored ? JSON.parse(stored) : [];
-      inqList.unshift(newInquiry);
-      localStorage.setItem('univlabs_general_inquiries', JSON.stringify(inqList));
-    } catch (err) {
-      console.error('Failed to save general inquiry to localStorage', err);
-    }
 
     setSubmittedInquiry(newInquiry);
     setIsReachConfirmModalOpen(true);

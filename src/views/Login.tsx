@@ -169,6 +169,12 @@ const Login: React.FC = () => {
         message: 'Access restricted: Your account does not have clinical portal authorization. Contact your administrator.',
       };
     }
+    if (reason === 'company_only') {
+      return {
+        type: 'warning',
+        message: 'Subscription Portal is restricted to UnivLabs staff (Superadmin, Subscription Manager, Field Support). Hospital users must sign in via MediaAxis Intralink.',
+      };
+    }
     return null;
   }, [location.search]);
 
@@ -251,10 +257,10 @@ const Login: React.FC = () => {
     try {
       await login(username, password);
       const user = JSON.parse(localStorage.getItem('portal_user') || '{}');
-      if (!['superadmin', 'subscription_manager'].includes(user.role)) {
+      if (!['superadmin', 'subscription_manager', 'field_support'].includes(user.role)) {
         localStorage.removeItem('portal_token');
         localStorage.removeItem('portal_user');
-        setError('Access denied: Subscription Portal is restricted to UnivLabs Superadmin & Subscription Manager. Hospital users must sign in via Intralink.');
+        setError('Access denied: Subscription Portal is restricted to UnivLabs staff. Hospital users must sign in via MediaAxis Intralink.');
         return;
       }
       realtimeClient.connect();

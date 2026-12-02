@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import GlassCard from '../components/ui/GlassCard';
 import DataTable from '../components/ui/DataTable';
-import { getSessions, getSystemLogs } from '../services/api';
+import { getSessions, getSessionTimeline, getSystemLogs } from '../services/api';
 import type { Session, SystemLogEntry } from '../services/api';
 import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
@@ -381,7 +381,17 @@ const SessionLogs: React.FC = () => {
       header: 'Actions', 
       accessor: (row: Session) => (
         <button 
-          onClick={() => setSelectedSession(row)}
+          onClick={async () => {
+            setSelectedSession(row);
+            try {
+              const tl: any = await getSessionTimeline(row.session_id);
+              if (tl?.peripherals) {
+                setSelectedSession((prev) =>
+                  prev && prev.session_id === row.session_id ? ({ ...prev, peripherals: tl.peripherals } as any) : prev
+                );
+              }
+            } catch {}
+          }}
           className="text-blue-400 hover:text-blue-300 text-xs font-semibold underline cursor-pointer"
         >
           Inspect Case

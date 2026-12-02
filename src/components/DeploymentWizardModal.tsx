@@ -240,8 +240,7 @@ export const DeploymentWizardModal: React.FC<DeploymentWizardModalProps> = ({
       const res = await onboardCustomer(onboardPayload);
       setHasCreatedAssets(true);
 
-      const token = res?.activation_token || res?.invitation_token || res?.admin_user?.activation_token || res?.user?.activation_token;
-      const link = res?.activation_link || (token ? `${window.location.origin}/activate?token=${token}` : undefined);
+      const link = res?.activation_link || undefined;
 
       const custEmailDelivered = Boolean(
         res?.email_delivery?.customer_confirmation ?? 

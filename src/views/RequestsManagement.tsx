@@ -226,8 +226,8 @@ const RequestsManagement: React.FC = () => {
   const [balanceRequests, setBalanceRequests] = useState<BalanceRequest[]>([]);
   const [planRequests, setPlanRequests] = useState<PlanChangeRequest[]>([]);
   const [towers, setTowers] = useState<Tower[]>([]);
-  const [leads, setLeads] = useState<ClinicalLead[]>(loadLeadsFromStorage);
-  const [inquiries, setInquiries] = useState<GeneralInquiryItem[]>(loadInquiriesFromStorage);
+  const [leads, setLeads] = useState<ClinicalLead[]>([]);
+  const [inquiries, setInquiries] = useState<GeneralInquiryItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Detail Drawer for Balance Requests
@@ -315,16 +315,12 @@ const RequestsManagement: React.FC = () => {
         console.warn('Failed to load towers:', towersRes.reason);
       }
 
-      if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value) && leadsRes.value.length > 0) {
+      if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value)) {
         setLeads(leadsRes.value);
-      } else {
-        setLeads(loadLeadsFromStorage());
       }
 
-      if (inqRes.status === 'fulfilled' && Array.isArray(inqRes.value) && inqRes.value.length > 0) {
+      if (inqRes.status === 'fulfilled' && Array.isArray(inqRes.value)) {
         setInquiries(inqRes.value);
-      } else {
-        setInquiries(loadInquiriesFromStorage());
       }
     } catch (err: any) {
       addToast(err.message || 'Failed to fetch requests', 'error');
@@ -595,20 +591,12 @@ const RequestsManagement: React.FC = () => {
       reviewed_by: currentUser.username || currentUser.name || 'Subscription Manager',
     };
 
-    const updated = leads.map((l) => (l.id === selectedLead.id || l.tracking_id === selectedLead.tracking_id ? updatedLead : l));
-    setLeads(updated);
-    localStorage.setItem('univlabs_clinical_leads', JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('univlabs:leads-updated'));
-
-    try {
-      await updateClinicalLead(selectedLead.id || selectedLead.tracking_id, {
-        status: editLeadStatus,
-        notes: editLeadNotes,
-        assigned_distributor: editLeadDistributor,
-      });
-    } catch (err) {
-      console.warn('API updateClinicalLead failed, saved locally:', err);
-    }
+    await updateClinicalLead(selectedLead.id || selectedLead.tracking_id, {
+      status: editLeadStatus,
+      notes: editLeadNotes,
+      assigned_distributor: editLeadDistributor,
+    });
+    setLeads((prev) => prev.map((l) => (l.id === selectedLead.id || l.tracking_id === selectedLead.tracking_id ? updatedLead : l)));
 
     addToast(`Clinical lead ${selectedLead.tracking_id} updated.`, 'success');
     setIsLeadDrawerOpen(false);
@@ -636,20 +624,12 @@ const RequestsManagement: React.FC = () => {
       resolved_at: editInquiryStatus === 'RESOLVED' || editInquiryStatus === 'CLOSED' ? (selectedInquiry.resolved_at || now) : undefined,
     };
 
-    const updated = inquiries.map((item) => (item.id === selectedInquiry.id || item.tracking_id === selectedInquiry.tracking_id ? updatedInquiry : item));
-    setInquiries(updated);
-    localStorage.setItem('univlabs_general_inquiries', JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('univlabs:inquiries-updated'));
-
-    try {
-      await updateGeneralInquiry(selectedInquiry.id || selectedInquiry.tracking_id, {
-        status: editInquiryStatus,
-        notes: editInquiryNotes,
-        assigned_to: editInquiryAssignee,
-      });
-    } catch (err) {
-      console.warn('API updateGeneralInquiry failed, saved locally:', err);
-    }
+    await updateGeneralInquiry(selectedInquiry.id || selectedInquiry.tracking_id, {
+      status: editInquiryStatus,
+      notes: editInquiryNotes,
+      assigned_to: editInquiryAssignee,
+    });
+    setInquiries((prev) => prev.map((item) => (item.id === selectedInquiry.id || item.tracking_id === selectedInquiry.tracking_id ? updatedInquiry : item)));
 
     addToast(`Inquiry ${selectedInquiry.tracking_id} updated.`, 'success');
     setIsInquiryDrawerOpen(false);

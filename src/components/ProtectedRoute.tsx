@@ -6,7 +6,7 @@ interface ProtectedRouteProps {
   children: React.ReactElement;
 }
 
-const COMPANY_ROLES = ['superadmin', 'subscription_manager'];
+const COMPANY_ROLES = ['superadmin', 'subscription_manager', 'field_support'];
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, children }) => {
   const token = localStorage.getItem('portal_token');
