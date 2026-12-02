@@ -7,16 +7,28 @@ import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
 import { FileText, Activity, RefreshCw, Download, Database, Search } from 'lucide-react';
 
+const parsePortalUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('portal_user') || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const isSessionOngoing = (status?: string) =>
+  ['IN_PROGRESS', 'ACTIVE', 'OnGoing'].includes(String(status || ''));
+
 const SessionLogs: React.FC = () => {
   const { addToast } = useToast();
   
   // RBAC Permission Check
-  const currentUser = JSON.parse(localStorage.getItem('portal_user') || '{}');
+  const currentUser = useMemo(() => parsePortalUser(), []);
   const userRole = currentUser.role || '';
   // Hide Tab 2 if user role is subscription_manager or hospital_admin
   const canViewDetailedLogs = userRole !== 'subscription_manager' && userRole !== 'hospital_admin';
 
   const [activeTab, setActiveTab] = useState<'history' | 'telemetry'>('history');
+  const [, setTickNow] = useState<number>(() => Date.now());
   
   // Tab 1: Session History state
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -47,18 +59,32 @@ const SessionLogs: React.FC = () => {
   useEffect(() => {
     const handleSessionEvent = (data: any) => {
       if (!data?.session_id) return;
+      if (
+        userRole === 'hospital_admin' &&
+        currentUser.customer_id &&
+        data.customer_id &&
+        String(data.customer_id) !== String(currentUser.customer_id)
+      ) {
+        return;
+      }
       setSessions((prev) => {
         const idx = prev.findIndex((s) => s.session_id === data.session_id);
-        const durMin = data.duration_min !== undefined ? Number(data.duration_min) : (idx >= 0 ? prev[idx].duration_min : 0);
+        const durMin = data.duration !== undefined
+          ? Number(data.duration)
+          : data.duration_min !== undefined
+          ? Number(data.duration_min)
+          : (idx >= 0 ? prev[idx].duration_min : 0);
         const durSec = data.duration_sec !== undefined ? Number(data.duration_sec) : (idx >= 0 ? prev[idx].duration_sec : (data.hub_duration_seconds != null ? Number(data.hub_duration_seconds) : durMin * 60));
+        const nextStatus = data.status || 'COMPLETED';
+        const ongoing = isSessionOngoing(nextStatus);
         const updated: Session = {
           session_id: data.session_id,
           tower_id: data.tower_id || (idx >= 0 ? prev[idx].tower_id : ''),
           customer_id: data.customer_id !== undefined ? data.customer_id : (idx >= 0 ? prev[idx].customer_id : null),
           subscription_id: data.subscription_id || (idx >= 0 ? prev[idx].subscription_id : ''),
-          status: data.status || 'COMPLETED',
+          status: nextStatus,
           start_time: data.start_time || (idx >= 0 ? prev[idx].start_time : new Date().toISOString()),
-          end_time: data.end_time || (idx >= 0 ? prev[idx].end_time : new Date().toISOString()),
+          end_time: ongoing ? null : (data.end_time ?? (idx >= 0 ? prev[idx].end_time : new Date().toISOString())),
           duration_min: durMin,
           duration_sec: durSec,
           hub_duration_seconds: data.hub_duration_seconds != null ? Number(data.hub_duration_seconds) : (idx >= 0 ? prev[idx].hub_duration_seconds : durSec)
@@ -108,7 +134,7 @@ const SessionLogs: React.FC = () => {
         tower_id: data.tower_id,
         timestamp: new Date().toISOString(),
         level: data.is_surgery_active ? 'INFO' : 'DEBUG',
-        message: data.is_surgery_active ? 'Real-time active surgical telemetry packet' : 'Telemetry heartbeat heartbeat snapshot',
+        message: data.is_surgery_active ? 'Real-time active surgical telemetry packet' : 'Telemetry heartbeat snapshot',
         entry_type: data.is_surgery_active ? 'SURGERY_TELEMETRY' : 'HEARTBEAT_TELEMETRY',
         is_delta: false,
         payload: {
@@ -186,23 +212,37 @@ const SessionLogs: React.FC = () => {
     return result;
   }, [systemLogs, towerFilter, logSearchTerm]);
 
+  // Tick live timer every 1s only while any displayed session is ongoing
+  const hasOngoingSession = useMemo(
+    () => sessions.some((s) => isSessionOngoing(s.status)),
+    [sessions],
+  );
+  useEffect(() => {
+    if (!hasOngoingSession) return;
+    const timer = setInterval(() => setTickNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [hasOngoingSession]);
+
   // Exact seconds extractor: prioritizes hardware hub_duration_seconds & duration_sec over ceiling duration_min
   const getExactSessionSeconds = (session: Session): number => {
-    const hubSec = (session as any).hub_duration_seconds;
-    if (hubSec !== undefined && hubSec !== null && !isNaN(Number(hubSec)) && Number(hubSec) > 0) {
-      return Math.floor(Number(hubSec));
-    }
-    const durSec = (session as any).duration_sec;
-    if (durSec !== undefined && durSec !== null && !isNaN(Number(durSec)) && Number(durSec) > 0) {
-      return Math.floor(Number(durSec));
-    }
-    const elapsed = session.session_elapsed_sec ?? session.elapsed_sec;
-    if (elapsed !== undefined && elapsed !== null && !isNaN(Number(elapsed)) && Number(elapsed) > 0) {
-      return Math.floor(Number(elapsed));
+    const ongoing = isSessionOngoing(session.status);
+    if (!ongoing) {
+      const hubSec = (session as any).hub_duration_seconds;
+      if (hubSec !== undefined && hubSec !== null && !isNaN(Number(hubSec)) && Number(hubSec) > 0) {
+        return Math.floor(Number(hubSec));
+      }
+      const durSec = (session as any).duration_sec;
+      if (durSec !== undefined && durSec !== null && !isNaN(Number(durSec)) && Number(durSec) > 0) {
+        return Math.floor(Number(durSec));
+      }
+      const elapsed = session.session_elapsed_sec ?? session.elapsed_sec;
+      if (elapsed !== undefined && elapsed !== null && !isNaN(Number(elapsed)) && Number(elapsed) > 0) {
+        return Math.floor(Number(elapsed));
+      }
     }
     if (session.start_time) {
       const t0 = new Date(session.start_time).getTime();
-      const t1 = session.end_time ? new Date(session.end_time).getTime() : (session.status === 'ACTIVE' ? Date.now() : NaN);
+      const t1 = session.end_time ? new Date(session.end_time).getTime() : (ongoing ? Date.now() : NaN);
       if (!isNaN(t0) && !isNaN(t1) && t1 >= t0) {
         return Math.floor((t1 - t0) / 1000);
       }
@@ -283,10 +323,16 @@ const SessionLogs: React.FC = () => {
     downloadCSV("telemetry_delta_logs", headers, rows);
   };
 
+  const escapeCsvCell = (raw: string | number | null | undefined): string => {
+    const s = String(raw ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return /[,"\n\r]/.test(neutralized) ? `"${neutralized.replace(/"/g, '""')}"` : neutralized;
+  };
+
   const downloadCSV = (filenamePrefix: string, headers: string[], rows: (string | number)[][]) => {
     const csvContent = [
-      headers.join(","),
-      ...rows.map(r => r.join(","))
+      headers.map(escapeCsvCell).join(","),
+      ...rows.map(r => r.map(escapeCsvCell).join(","))
     ].join("\n");
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -297,6 +343,7 @@ const SessionLogs: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Session History Columns
@@ -322,7 +369,8 @@ const SessionLogs: React.FC = () => {
       header: 'Status', 
       accessor: (row: Session) => (
         <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${
-          row.status === 'ACTIVE' ? 'bg-green-500/20 text-green-400 border-green-500/30' : 
+          isSessionOngoing(row.status) ? 'bg-green-500/20 text-green-400 border-green-500/30' :
+          ['ABORTED', 'CANCELLED'].includes(String(row.status || '').toUpperCase()) ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' :
           'bg-gray-500/20 text-gray-400 border-gray-500/30'
         }`}>
           {row.status}
@@ -692,24 +740,37 @@ const SessionLogs: React.FC = () => {
 
                 <div className="p-4 bg-zinc-900/80 border border-white/10 rounded-xl space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-purple-400">Surgical Peripherals Engaged</h4>
-                  <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-                    <div className="p-2 rounded bg-black/40 border border-white/5 flex items-center gap-2 text-gray-200">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      <span>4K Camera Active</span>
-                    </div>
-                    <div className="p-2 rounded bg-black/40 border border-white/5 flex items-center gap-2 text-gray-200">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      <span>LED Light Active</span>
-                    </div>
-                    <div className="p-2 rounded bg-black/40 border border-white/5 flex items-center gap-2 text-gray-200">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      <span>Irrigation Pump</span>
-                    </div>
-                    <div className="p-2 rounded bg-black/40 border border-white/5 flex items-center gap-2 text-gray-200">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      <span>CO2 Insufflator</span>
-                    </div>
-                  </div>
+                  {(() => {
+                    const latestLog = systemLogs.find((l) => l.tower_id === selectedSession.tower_id);
+                    const p = latestLog?.payload?.peripherals || (selectedSession as any).peripherals || null;
+                    const items: Array<{ label: string; active: boolean | null }> = [
+                      { label: '4K Camera', active: p ? Boolean(p.camera) : null },
+                      { label: 'LED Light', active: p ? Boolean(p.light) : null },
+                      { label: 'Irrigation Pump', active: p ? Boolean(p.pump) : null },
+                      { label: 'CO2 Insufflator', active: p ? Boolean(p.insufflator) : null },
+                    ];
+                    return (
+                      <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+                        {items.map((it) => (
+                          <div key={it.label} className="p-2 rounded bg-black/40 border border-white/5 flex items-center gap-2 text-gray-200">
+                            <span
+                              className={`w-2 h-2 rounded-full ${
+                                it.active === true
+                                  ? 'bg-emerald-400'
+                                  : it.active === false
+                                  ? 'bg-gray-600'
+                                  : 'bg-zinc-500'
+                              }`}
+                            ></span>
+                            <span>
+                              {it.label}
+                              {it.active === null ? ' (N/A)' : it.active ? ' Active' : ' Idle'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 

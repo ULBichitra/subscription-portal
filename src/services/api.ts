@@ -1455,141 +1455,34 @@ export const DEFAULT_PRICING_CONFIGS: Record<string, ModelPricingConfig> = {
   }
 };
 
-const PRICING_STORAGE_KEY = 'portal_commercial_pricing_configs';
-const CUSTOM_PLANS_STORAGE_KEY = 'portal_commercial_custom_plans';
-const INVOICES_STORAGE_KEY = 'portal_commercial_invoices';
-
 export const getModelPricingConfigs = async (): Promise<Record<string, ModelPricingConfig>> => {
-  try {
-    const response = await api.get('/portal/commercial/pricing');
-    return response.data;
-  } catch {
-    const stored = localStorage.getItem(PRICING_STORAGE_KEY);
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {
-        // Fallback to default
-      }
-    }
-    return DEFAULT_PRICING_CONFIGS;
-  }
+  const response = await api.get('/portal/commercial/pricing');
+  return response.data;
 };
 
 export const updateModelPricingConfig = async (config: ModelPricingConfig): Promise<ModelPricingConfig> => {
-  try {
-    const response = await api.put(`/portal/commercial/pricing/${config.model}`, config);
-    return response.data;
-  } catch {
-    const current = await getModelPricingConfigs();
-    current[config.model] = config;
-    localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(current));
-    return config;
-  }
+  const response = await api.put(`/portal/commercial/pricing/${config.model}`, config);
+  return response.data;
 };
 
 export const resetModelPricingConfigs = async (): Promise<Record<string, ModelPricingConfig>> => {
-  try {
-    await api.post('/portal/commercial/pricing/reset');
-  } catch {
-    // ignore
-  }
-  localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(DEFAULT_PRICING_CONFIGS));
-  return DEFAULT_PRICING_CONFIGS;
+  const response = await api.post('/portal/commercial/pricing/reset');
+  return response.data?.configs ?? response.data ?? DEFAULT_PRICING_CONFIGS;
 };
 
 export const getCustomHospitalPlans = async (): Promise<CustomHospitalPlan[]> => {
-  try {
-    const response = await api.get('/portal/commercial/custom-plans');
-    return response.data;
-  } catch {
-    const stored = localStorage.getItem(CUSTOM_PLANS_STORAGE_KEY);
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {
-        // Ignore
-      }
-    }
-    const defaultPlans: CustomHospitalPlan[] = [
-      {
-        id: 'PLAN-APOLLO-001',
-        customerId: 'UL-001',
-        customerName: 'Apollo Hospitals Group (Main Campus)',
-        model: 'SPECTRA',
-        customAdvancePayment: 299000,
-        customBaseThreshold: 90,
-        discountPct: 5,
-        status: 'ACTIVE',
-        notes: 'Group volume discount agreement (15+ towers deployment contract)',
-        createdAt: '2026-01-15T10:00:00Z',
-        updatedAt: '2026-06-20T14:30:00Z',
-        rates: [
-          { year: 1, baseRatePerMin: 60.8, incrementalRatePerMin: 14.25 },
-          { year: 2, baseRatePerMin: 54.72, incrementalRatePerMin: 14.25 },
-          { year: 3, baseRatePerMin: 49.25, incrementalRatePerMin: 14.25 },
-          { year: 4, baseRatePerMin: 44.32, incrementalRatePerMin: 14.25 },
-          { year: 5, baseRatePerMin: 39.89, incrementalRatePerMin: 14.25 },
-        ]
-      },
-      {
-        id: 'PLAN-MAX-002',
-        customerId: 'UL-002',
-        customerName: 'Max Super Speciality Hospital',
-        model: 'LUMINA',
-        customAdvancePayment: 320000,
-        customBaseThreshold: 90,
-        discountPct: 3,
-        status: 'ACTIVE',
-        notes: 'Metro high-volume surgical center negotiated pricing',
-        createdAt: '2026-02-10T11:00:00Z',
-        updatedAt: '2026-07-05T09:15:00Z',
-        rates: [
-          { year: 1, baseRatePerMin: 51.41, incrementalRatePerMin: 9.7 },
-          { year: 2, baseRatePerMin: 45.59, incrementalRatePerMin: 9.7 },
-          { year: 3, baseRatePerMin: 37.83, incrementalRatePerMin: 9.7 },
-          { year: 4, baseRatePerMin: 33.95, incrementalRatePerMin: 9.7 },
-          { year: 5, baseRatePerMin: 30.55, incrementalRatePerMin: 9.7 },
-        ]
-      }
-    ];
-    localStorage.setItem(CUSTOM_PLANS_STORAGE_KEY, JSON.stringify(defaultPlans));
-    return defaultPlans;
-  }
+  const response = await api.get('/portal/commercial/custom-plans');
+  return Array.isArray(response.data) ? response.data : [];
 };
 
 export const saveCustomHospitalPlan = async (plan: CustomHospitalPlan): Promise<CustomHospitalPlan> => {
-  try {
-    const response = await api.post('/portal/commercial/custom-plans', plan);
-    return response.data;
-  } catch {
-    const plans = await getCustomHospitalPlans();
-    const index = plans.findIndex(p => p.id === plan.id);
-    if (index >= 0) {
-      plans[index] = { ...plan, updatedAt: new Date().toISOString() };
-    } else {
-      plans.unshift({
-        ...plan,
-        id: plan.id || `PLAN-NEG-${Date.now().toString().slice(-4)}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-    localStorage.setItem(CUSTOM_PLANS_STORAGE_KEY, JSON.stringify(plans));
-    return plan;
-  }
+  const response = await api.post('/portal/commercial/custom-plans', plan);
+  return response.data;
 };
 
 export const deleteCustomHospitalPlan = async (id: string): Promise<boolean> => {
-  try {
-    await api.delete(`/portal/commercial/custom-plans/${id}`);
-    return true;
-  } catch {
-    const plans = await getCustomHospitalPlans();
-    const filtered = plans.filter(p => p.id !== id);
-    localStorage.setItem(CUSTOM_PLANS_STORAGE_KEY, JSON.stringify(filtered));
-    return true;
-  }
+  await api.delete(`/portal/commercial/custom-plans/${id}`);
+  return true;
 };
 
 // ==========================================
@@ -1627,9 +1520,14 @@ export interface Invoice {
   status: InvoiceStatus;
   
   surgeriesCount: number;
+  totalDurationSec?: number;
   totalMinutesUsed: number;
   baseMinutesUsed: number;
   incrementalMinutesUsed: number;
+  planYear?: number;
+  cmcAmount?: number;
+  kind?: 'ADVANCE' | 'USAGE';
+  payments?: any[];
   
   lineItems: InvoiceLineItem[];
   subtotal: number;
@@ -1726,17 +1624,17 @@ export const normalizeLineItem = (item: any): InvoiceLineItem => {
       id: `item-${Math.random().toString(36).slice(2, 9)}`,
       description: '',
       hsnSac: '997312',
-      quantity: 1,
+      quantity: 0,
       unit: 'Min',
       unitRate: 0,
       taxableAmount: 0
     };
   }
   return {
-    id: item.id || `item-${Math.random().toString(36).slice(2, 9)}`,
+    id: item.lineItemId || item.id || `item-${Math.random().toString(36).slice(2, 9)}`,
     description: item.description || '',
-    hsnSac: item.hsnSac || item.hsn_sac || '997312',
-    quantity: Number(item.quantity ?? item.quantity_min ?? 1),
+    hsnSac: item.hsnSac || item.hsnSacCode || item.hsn_sac || '997312',
+    quantity: Number(item.quantity ?? item.quantity_min ?? 0),
     unit: item.unit || 'Min',
     unitRate: Number(item.unitRate ?? item.rate_per_min ?? 0),
     taxableAmount: Number(item.taxableAmount ?? item.amount ?? 0)
@@ -1745,35 +1643,60 @@ export const normalizeLineItem = (item: any): InvoiceLineItem => {
 
 export const normalizeInvoice = (raw: any): Invoice => {
   if (!raw) return raw;
+  const meta = raw.metadata || {};
   const subtotal = Number(raw.subtotal ?? raw.base_amount ?? raw.subtotalAmount ?? 0);
-  const totalTax = Number(raw.totalTax ?? raw.taxGst18 ?? raw.tax_amount ?? raw.total_tax ?? raw.tax_gst_amount ?? (subtotal * 0.18));
-  const totalPayable = Number(raw.totalPayable ?? raw.totalAmount ?? raw.total_amount ?? raw.amount_due ?? raw.net_payable ?? (subtotal + totalTax));
+  const totalTax = Number(raw.totalTax ?? raw.taxGst18 ?? raw.tax_amount ?? raw.total_tax ?? raw.tax_gst_amount ?? Math.round(subtotal * 0.18 * 100) / 100);
+  const totalPayable = Number(raw.totalPayable ?? raw.totalAmount ?? raw.total_amount ?? raw.amount_due ?? raw.net_payable ?? Math.round((subtotal + totalTax) * 100) / 100);
   const isZeroAmount = totalPayable <= 0;
   const amountPaid = Number(raw.amountPaid ?? raw.amount_paid ?? 0);
-  const balanceDue = isZeroAmount ? 0 : Number(raw.balanceDue ?? raw.balance_due ?? (totalPayable - amountPaid));
-  const billingMonth = raw.billingMonth ?? raw.billing_month ?? (raw.billing_period_start ? String(raw.billing_period_start).slice(0, 7) : new Date().toISOString().slice(0, 7));
-  const dueDate = isZeroAmount ? 'N/A (Nil Balance)' : (raw.dueDate ?? raw.due_date ?? (raw.billing_period_end ? String(raw.billing_period_end).slice(0, 10) : new Date().toISOString().slice(0, 10)));
+  const rawDue = raw.balanceDue ?? raw.balance_due ?? Math.round((totalPayable - amountPaid) * 100) / 100;
+  const balanceDue = isZeroAmount ? 0 : Math.max(0, Number(rawDue));
+  const billingMonth = raw.billingMonth ?? raw.billing_month ?? meta.billingMonth ?? (raw.billing_period_start ? String(raw.billing_period_start).slice(0, 7) : new Date().toISOString().slice(0, 7));
+  const dueDate = raw.dueDate ?? raw.due_date ?? (raw.billing_period_end ? String(raw.billing_period_end).slice(0, 10) : '');
   const issueDate = raw.issueDate ?? (raw.created_at ? String(raw.created_at).slice(0, 10) : (raw.createdAt ? String(raw.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10)));
+  const items = (raw.lineItems || raw.line_items || raw.items || []).map(normalizeLineItem);
+  const totalDurationSec = Number(raw.totalDurationSec ?? raw.total_duration_sec ?? meta.totalDurationSec ?? 0);
+  const minsFromItems = items.reduce(
+    (sum: number, li: InvoiceLineItem) => (/usage|minute|freedom|base|inc/i.test(li.description) ? sum + li.quantity : sum),
+    0,
+  );
+  const totalMinutesUsed = Number(
+    raw.totalMinutesUsed ??
+      raw.totalMinutes ??
+      raw.total_minutes ??
+      raw.total_consumed_min ??
+      meta.totalMinutes ??
+      (totalDurationSec > 0 ? Math.round((totalDurationSec / 60) * 100) / 100 : minsFromItems),
+  );
+  const surgeriesCount = Number(raw.surgeriesCount ?? raw.surgeries_count ?? meta.surgeries ?? 0);
+  const invNumber = raw.invoiceNumber || raw.invoice_number || raw.id || '';
+  const kind: 'ADVANCE' | 'USAGE' =
+    raw.kind === 'ADVANCE' || invNumber.startsWith('ADV-') || Boolean(meta.isAdvanceInvoice) ? 'ADVANCE' : 'USAGE';
 
   return {
     ...raw,
     id: raw.id || raw.invoice_id || raw.invoiceId || raw.invoiceNumber || String(raw._id || ''),
-    invoiceNumber: raw.invoiceNumber || raw.invoice_number || raw.id,
-    customerId: raw.customerId || raw.customer_id || (raw.hospitalId ? String(raw.hospitalId) : 'UNASSIGNED'),
-    customerName: raw.customerName || raw.customer_name || raw.customer_id || 'Unassigned / System',
-    customerGstin: raw.customerGstin || raw.customer_gstin || '07AAAAA0000A1Z5',
-    customerAddress: raw.customerAddress || raw.customer_address || 'Main Hospital Campus',
-    towerId: raw.towerId || raw.tower_id || 'TOWER-001',
-    towerModel: raw.towerModel || raw.model || 'LUMINA',
+    invoiceNumber: invNumber,
+    kind,
+    customerId: raw.customerId || raw.customer_id || (raw.hospitalId ? String(raw.hospitalId) : ''),
+    customerName: raw.customerName || raw.customer_name || raw.customer_id || 'Unknown hospital',
+    customerGstin: raw.customerGstin || raw.customer_gstin || '',
+    customerAddress: raw.customerAddress || raw.customer_address || '',
+    towerId: raw.towerId || raw.tower_id || '',
+    towerModel: raw.towerModel || raw.tower_model || raw.model || meta.model || meta.planModel || '',
     billingMonth,
     issueDate,
     dueDate,
     status: (raw.status || 'PENDING_APPROVAL') as InvoiceStatus,
-    surgeriesCount: Number(raw.surgeriesCount ?? raw.surgeries_count ?? 0),
-    totalMinutesUsed: Number(raw.totalMinutesUsed ?? raw.total_minutes ?? raw.total_consumed_min ?? 0),
+    surgeriesCount,
+    totalDurationSec,
+    totalMinutesUsed,
     baseMinutesUsed: Number(raw.baseMinutesUsed ?? raw.base_minutes_used ?? 0),
     incrementalMinutesUsed: Number(raw.incrementalMinutesUsed ?? raw.incremental_minutes_used ?? 0),
-    lineItems: (raw.lineItems || raw.line_items || raw.items || []).map(normalizeLineItem),
+    planYear: Number(raw.planYear ?? raw.plan_year ?? meta.planYear ?? 1),
+    cmcAmount: Number(raw.cmcAmount ?? raw.cmc_amount ?? meta.cmcAmount ?? 0),
+    lineItems: items,
+    payments: Array.isArray(raw.payments) ? raw.payments : [],
     subtotal,
     cgstRatePct: raw.cgstRatePct ?? 9,
     cgstAmount: raw.cgstAmount ?? (totalTax / 2),
@@ -1793,212 +1716,79 @@ export const normalizeInvoice = (raw: any): Invoice => {
 };
 
 export const getInvoices = async (params?: { customerId?: string; status?: string; billingMonth?: string }): Promise<Invoice[]> => {
-  try {
-    localStorage.removeItem(INVOICES_STORAGE_KEY);
-  } catch {}
-
   const response = await api.get('/portal/billing/invoices', { params });
   if (Array.isArray(response.data)) {
     return response.data.map(normalizeInvoice);
   }
-  return response.data;
+  return Array.isArray(response.data?.invoices) ? response.data.invoices.map(normalizeInvoice) : [];
 };
 
 export const createInvoice = async (req: CreateInvoiceRequest): Promise<Invoice> => {
-  try {
-    const [year, month] = (req.billingMonth || new Date().toISOString().slice(0, 7)).split('-').map(Number);
-    const defaultStart = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0)).toISOString();
-    const lastDay = new Date(Date.UTC(year, month, 0, 23, 59, 59)).getDate();
-    const defaultEnd = new Date(Date.UTC(year, month - 1, lastDay, 23, 59, 59)).toISOString();
+  const [year, month] = (req.billingMonth || new Date().toISOString().slice(0, 7)).split('-').map(Number);
+  const defaultStart = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0)).toISOString();
+  const lastDay = new Date(Date.UTC(year, month, 0, 23, 59, 59)).getUTCDate();
+  const defaultEnd = new Date(Date.UTC(year, month - 1, lastDay, 23, 59, 59, 999)).toISOString();
 
-    const payload = {
-      customer_id: req.customerId || (req as any).customer_id,
-      tower_id: req.towerId || (req as any).tower_id,
-      model: req.towerModel || (req as any).model || 'LUMINA',
-      start_date: req.start_date || req.startDate || defaultStart,
-      end_date: req.end_date || req.endDate || defaultEnd,
-      status: req.status || 'PENDING_APPROVAL',
-      total_minutes: req.totalMinutesUsed ?? (req as any).total_minutes ?? 0,
-      plan_year: 1,
-      advance_adjusted: 0,
-      ...req
-    };
-    const response = await api.post('/portal/billing/invoices', payload);
-    return normalizeInvoice(response.data);
-  } catch {
-    const invoices = await getInvoices();
-    const invCount = invoices.length + 1045;
-    const invoiceNum = `UNIV/INV/2026-27/00${invCount}`;
-    const id = `INV-${new Date().toISOString().slice(0, 7)}-${String(invoices.length + 1).padStart(3, '0')}`;
-    
-    const threshold = req.baseMinutesThreshold || 90;
-    const avgMins = req.surgeriesCount > 0 ? req.totalMinutesUsed / req.surgeriesCount : req.totalMinutesUsed;
-    
-    let baseMins = 0;
-    let incMins = 0;
-    if (req.surgeriesCount > 0) {
-      const basePerSurg = Math.min(avgMins, threshold);
-      baseMins = Math.round(basePerSurg * req.surgeriesCount);
-      incMins = Math.max(0, req.totalMinutesUsed - baseMins);
-    } else {
-      baseMins = req.totalMinutesUsed;
-      incMins = 0;
-    }
-
-    const baseTaxable = baseMins * req.ratePerBaseMin;
-    const incTaxable = incMins * req.ratePerIncMin;
-    let subtotal = baseTaxable + incTaxable;
-    if (req.discountPct && req.discountPct > 0) {
-      subtotal = subtotal * (1 - req.discountPct / 100);
-    }
-
-    // Determine GST (Delhi registered office -> Interstate if not DL)
-    const isDelhi = !req.customerAddress || req.customerAddress.toLowerCase().includes('delhi');
-    let cgstRate = isDelhi ? 9 : 0;
-    let sgstRate = isDelhi ? 9 : 0;
-    let igstRate = isDelhi ? 0 : 18;
-    let cgstAmt = isDelhi ? subtotal * 0.09 : 0;
-    let sgstAmt = isDelhi ? subtotal * 0.09 : 0;
-    let igstAmt = isDelhi ? 0 : subtotal * 0.18;
-    let totalTax = cgstAmt + sgstAmt + igstAmt;
-    let totalPayable = subtotal + totalTax;
-
-    const lineItems: InvoiceLineItem[] = [
-      {
-        id: `li-1`,
-        description: `Medical Visualization Rental Base Usage (${req.towerModel} - ${baseMins} mins @ ₹${req.ratePerBaseMin.toFixed(2)}/min)`,
-        hsnSac: '997312',
-        quantity: baseMins,
-        unit: 'Mins',
-        unitRate: req.ratePerBaseMin,
-        taxableAmount: baseTaxable
-      }
-    ];
-
-    if (incMins > 0) {
-      lineItems.push({
-        id: `li-2`,
-        description: `Medical Visualization Rental Incremental Usage (${incMins} mins @ ₹${req.ratePerIncMin.toFixed(2)}/min)`,
-        hsnSac: '997312',
-        quantity: incMins,
-        unit: 'Mins',
-        unitRate: req.ratePerIncMin,
-        taxableAmount: incTaxable
-      });
-    }
-
-    const issueDate = new Date().toISOString().slice(0, 10);
-    const dueDateObj = new Date();
-    dueDateObj.setDate(dueDateObj.getDate() + 15);
-    const dueDate = dueDateObj.toISOString().slice(0, 10);
-
-    const checksumSeed = `${invoiceNum}|${req.customerId}|${req.towerId}|${req.billingMonth}|${totalPayable.toFixed(2)}`;
-    const sha256Seal = generateSha256Checksum(checksumSeed);
-
-    const newInvoice: Invoice = {
-      id,
-      invoiceNumber: invoiceNum,
-      customerId: req.customerId,
-      customerName: req.customerName,
-      customerGstin: req.customerGstin || '07AAAAA9999Z1Z1',
-      customerAddress: req.customerAddress || 'Hospital Biomedical Dept, Main Campus',
-      towerId: req.towerId,
-      towerModel: req.towerModel,
-      towerSerial: req.towerSerial || `UL-${req.towerModel}-2026-000`,
-      billingMonth: req.billingMonth,
-      issueDate,
-      dueDate,
-      status: 'ISSUED',
-      surgeriesCount: req.surgeriesCount,
-      totalMinutesUsed: req.totalMinutesUsed,
-      baseMinutesUsed: baseMins,
-      incrementalMinutesUsed: incMins,
-      lineItems,
-      subtotal: Math.round(subtotal * 100) / 100,
-      cgstRatePct: cgstRate,
-      cgstAmount: Math.round(cgstAmt * 100) / 100,
-      sgstRatePct: sgstRate,
-      sgstAmount: Math.round(sgstAmt * 100) / 100,
-      igstRatePct: igstRate,
-      igstAmount: Math.round(igstAmt * 100) / 100,
-      totalTax: Math.round(totalTax * 100) / 100,
-      totalPayable: Math.round(totalPayable * 100) / 100,
-      amountPaid: 0,
-      balanceDue: Math.round(totalPayable * 100) / 100,
-      hsnSacCode: '997312',
-      sha256Seal,
-      qrPayload: `GSTIN:${req.customerGstin || 'UNREGISTERED'}|INV:${invoiceNum}|DATE:${issueDate}|AMT:${totalPayable.toFixed(2)}|SAC:997312|SEAL:${sha256Seal.slice(0, 16)}`,
-      notes: req.notes || 'Monthly rental charges under UnivLabs Freedom Plan. SAC Code 997312.'
-    };
-
-    invoices.unshift(newInvoice);
-    localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(invoices));
-    return newInvoice;
-  }
+  const payload = {
+    customer_id: req.customerId || (req as any).customer_id,
+    tower_id: req.towerId || (req as any).tower_id,
+    billing_month: req.billingMonth,
+    billingMonth: req.billingMonth,
+    billing_period_start: req.start_date || req.startDate || defaultStart,
+    billing_period_end: req.end_date || req.endDate || defaultEnd,
+    surgical_usage_seconds: Math.round((Number(req.totalMinutesUsed) || 0) * 60),
+    surgeries_count: req.surgeriesCount ?? 0,
+    allow_current_month: true,
+  };
+  const response = await api.post('/portal/billing/invoices', payload);
+  return normalizeInvoice(response.data?.invoice ?? response.data);
 };
 
-export const autoGenerateMonthlyInvoices = async (billingMonth?: string): Promise<Invoice[]> => {
-  try {
-    const response = await api.post('/portal/billing/invoices/auto-generate', { billing_month: billingMonth });
-    if (Array.isArray(response.data)) {
-      return response.data.map(normalizeInvoice);
-    }
-    return response.data;
-  } catch {
-    return await getInvoices();
+export const autoGenerateMonthlyInvoices = async (
+  billingMonth?: string,
+): Promise<{ generatedCount: number; invoices: Invoice[] }> => {
+  const targetMonth =
+    billingMonth ||
+    (() => {
+      const now = new Date();
+      let y = now.getUTCFullYear();
+      let m = now.getUTCMonth();
+      if (m === 0) {
+        y -= 1;
+        m = 12;
+      }
+      return `${y}-${String(m).padStart(2, '0')}`;
+    })();
+  const response = await api.post('/portal/billing/invoices/auto-generate', { billing_month: targetMonth });
+  const data = response.data;
+  if (Array.isArray(data)) {
+    return { generatedCount: data.length, invoices: data.map(normalizeInvoice) };
   }
+  const list = Array.isArray(data?.invoices) ? data.invoices.map(normalizeInvoice) : [];
+  return {
+    generatedCount: Number(data?.generated_count ?? list.length ?? 0),
+    invoices: list,
+  };
 };
 
 export const recordInvoicePayment = async (req: RecordPaymentRequest): Promise<Invoice> => {
-  try {
-    const payload = {
-      amount: req.amount,
-      payment_method: req.method,
-      transaction_ref: req.utrReference,
-      recorded_by: 'Accounts Officer (Portal Verified)',
-    };
-    const response = await api.post(`/portal/billing/invoices/${req.invoiceId}/payments`, payload);
-    return response.data;
-  } catch {
-    const invoices = await getInvoices();
-    const index = invoices.findIndex(i => i.id === req.invoiceId || i.invoiceNumber === req.invoiceId);
-    if (index === -1) {
-      throw new Error(`Invoice ${req.invoiceId} not found`);
-    }
-    const inv = invoices[index];
-    const newPaid = inv.amountPaid + req.amount;
-    const newBalance = Math.max(0, inv.totalPayable - newPaid);
-    
-    invoices[index] = {
-      ...inv,
-      amountPaid: newPaid,
-      balanceDue: newBalance,
-      status: newBalance <= 0 ? 'PAID' : inv.status,
-      paymentDetails: {
-        paidAt: req.paidAt || new Date().toISOString(),
-        method: req.method,
-        utrReference: req.utrReference,
-        recordedBy: 'Accounts Officer (Portal Verified)',
-        notes: req.notes
-      }
-    };
-    localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(invoices));
-    return invoices[index];
-  }
+  const payload = {
+    amount: req.amount,
+    method: req.method,
+    payment_method: req.method,
+    utrReference: req.utrReference,
+    reference: req.utrReference,
+    transaction_ref: req.utrReference,
+    paidAt: req.paidAt,
+    notes: req.notes,
+  };
+  const response = await api.post(`/portal/billing/invoices/${req.invoiceId}/payments`, payload);
+  return normalizeInvoice(response.data?.invoice ?? response.data);
 };
 
 export const updateInvoiceStatus = async (id: string, status: InvoiceStatus): Promise<Invoice> => {
-  try {
-    const response = await api.patch(`/portal/billing/invoices/${id}/status`, { status });
-    return response.data;
-  } catch {
-    const invoices = await getInvoices();
-    const index = invoices.findIndex(i => i.id === id);
-    if (index === -1) throw new Error('Invoice not found');
-    invoices[index].status = status;
-    localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(invoices));
-    return invoices[index];
-  }
+  const response = await api.patch(`/portal/billing/invoices/${id}/status`, { status });
+  return normalizeInvoice(response.data?.invoice ?? response.data);
 };
 
 // ==========================================
@@ -2010,30 +1800,8 @@ export interface ApproveInvoiceRequest {
 }
 
 export const approveInvoice = async (invoiceId: string, req: ApproveInvoiceRequest): Promise<Invoice> => {
-  try {
-    const response = await api.post(`/portal/billing/invoices/${invoiceId}/approve`, req);
-    return response.data;
-  } catch (err) {
-    const invoices = await getInvoices();
-    const index = invoices.findIndex(i => i.id === invoiceId || i.invoiceNumber === invoiceId);
-    if (index === -1) {
-      throw err;
-    }
-    const inv = invoices[index];
-    const adj = Number(req.adjustment_amount) || 0;
-    const newNetPayable = req.adjusted_net_payable !== undefined
-      ? Number(req.adjusted_net_payable)
-      : Math.max(0, inv.totalPayable - adj);
-
-    invoices[index] = {
-      ...inv,
-      totalPayable: newNetPayable,
-      balanceDue: Math.max(0, newNetPayable - inv.amountPaid),
-      status: 'APPROVED'
-    };
-    localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(invoices));
-    return invoices[index];
-  }
+  const response = await api.post(`/portal/billing/invoices/${invoiceId}/approve`, req);
+  return normalizeInvoice(response.data?.invoice ?? response.data);
 };
 
 // Clinical Leads & General Inquiries Services

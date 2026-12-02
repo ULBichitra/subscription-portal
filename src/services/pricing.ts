@@ -91,8 +91,8 @@ export const calculateCommercialBreakdown = (
   const ratePerHour = Math.round(ratePerMin * 60);
 
   const subtotal = Math.round(totalMinutes * ratePerMin * 100) / 100;
-  const gstAmount = Math.round(subtotal * (gstPct / 100));
-  const totalAmount = Math.round(subtotal + gstAmount);
+  const gstAmount = Math.round(subtotal * (gstPct / 100) * 100) / 100;
+  const totalAmount = Math.round((subtotal + gstAmount) * 100) / 100;
 
   return {
     hours: safeHours,
@@ -131,16 +131,16 @@ export const calculateDurationFromAmount = (
   let totalAmount: number;
 
   if (isGstIncluded) {
-    totalAmount = Math.round(safeAmount);
+    totalAmount = Math.round(safeAmount * 100) / 100;
     subtotal = Math.round((totalAmount / (1 + gstPct / 100)) * 100) / 100;
-    gstAmount = Math.round(totalAmount - subtotal);
+    gstAmount = Math.round((totalAmount - subtotal) * 100) / 100;
   } else {
     subtotal = Math.round(safeAmount * 100) / 100;
-    gstAmount = Math.round(subtotal * (gstPct / 100));
-    totalAmount = Math.round(subtotal + gstAmount);
+    gstAmount = Math.round(subtotal * (gstPct / 100) * 100) / 100;
+    totalAmount = Math.round((subtotal + gstAmount) * 100) / 100;
   }
 
-  const effectiveRate = ratePerMin > 0 ? ratePerMin : 53.0;
+  const effectiveRate = ratePerMin > 0 ? ratePerMin : 16.0;
   const totalMinutes = Math.floor(subtotal / effectiveRate);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;

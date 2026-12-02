@@ -59,8 +59,8 @@ export const BillingManagement: React.FC = () => {
   const [genBillingMonth, setGenBillingMonth] = useState<string>(new Date().toISOString().slice(0, 7));
   const [genSurgeriesCount, setGenSurgeriesCount] = useState<number>(20);
   const [genTotalMinutes, setGenTotalMinutes] = useState<number>(1200);
-  const [genBaseRate, setGenBaseRate] = useState<number>(64.0);
-  const [genIncRate, setGenIncRate] = useState<number>(15.0);
+  const [genBaseRate, setGenBaseRate] = useState<number>(16.0);
+  const [genIncRate, setGenIncRate] = useState<number>(16.0);
   const [genDiscountPct, setGenDiscountPct] = useState<number>(0);
   const [genNotes, setGenNotes] = useState<string>('Freedom Plan monthly Pay-Per-Minute recurring usage charge.');
   const [isSubmittingInvoice, setIsSubmittingInvoice] = useState<boolean>(false);
@@ -125,17 +125,21 @@ export const BillingManagement: React.FC = () => {
 
   // KPIs
   const kpis = useMemo(() => {
-    const totalBilled = invoices.reduce((acc, inv) => acc + (inv.totalPayable ?? (inv as any).total_amount ?? (inv as any).net_payable ?? 0), 0);
-    const totalCollected = invoices.reduce((acc, inv) => acc + (inv.amountPaid ?? (inv as any).amount_paid ?? 0), 0);
-    const totalPending = invoices.filter(inv => (inv.status || (inv as any).status) !== 'PAID').reduce((acc, inv) => acc + (inv.balanceDue ?? (inv as any).balance_due ?? (inv as any).net_payable ?? 0), 0);
-    const overdueCount = invoices.filter(inv => (inv.status || (inv as any).status) === 'OVERDUE').length;
-    const paidCount = invoices.filter(inv => (inv.status || (inv as any).status) === 'PAID').length;
-    const issuedCount = invoices.filter(inv => (inv.status || (inv as any).status) === 'ISSUED').length;
-
-
-
-
-
+    const activeInvoices = invoices.filter(inv => {
+      const st = inv.status || (inv as any).status;
+      return st !== 'CANCELLED' && st !== 'DRAFT';
+    });
+    const totalBilled = activeInvoices.reduce((acc, inv) => acc + (inv.totalPayable ?? (inv as any).total_amount ?? (inv as any).net_payable ?? 0), 0);
+    const totalCollected = activeInvoices.reduce((acc, inv) => acc + (inv.amountPaid ?? (inv as any).amount_paid ?? 0), 0);
+    const totalPending = activeInvoices
+      .filter(inv => {
+        const st = inv.status || (inv as any).status;
+        return st !== 'PAID' && st !== 'CANCELLED' && st !== 'DRAFT';
+      })
+      .reduce((acc, inv) => acc + Math.max(0, inv.balanceDue ?? (inv as any).balance_due ?? (inv as any).net_payable ?? 0), 0);
+    const overdueCount = activeInvoices.filter(inv => (inv.status || (inv as any).status) === 'OVERDUE').length;
+    const paidCount = activeInvoices.filter(inv => (inv.status || (inv as any).status) === 'PAID').length;
+    const issuedCount = activeInvoices.filter(inv => (inv.status || (inv as any).status) === 'ISSUED').length;
 
     return {
       totalBilled,
@@ -235,12 +239,10 @@ export const BillingManagement: React.FC = () => {
 
       const req: CreateInvoiceRequest = {
         customerId: genCustomerId,
-        customerName: selectedCustomer?.name || 'Unassigned / System',
-        customerGstin: selectedCustomer?.contact_person ? '07AAAAA0000A1Z5' : '07AAAAA9999Z1Z1',
-        customerAddress: 'Department of Biomedical Engineering, Main Hospital Campus',
+        customerName: selectedCustomer?.name || 'Unknown hospital',
         towerId: genTowerId,
         towerModel,
-        towerSerial: selectedTower?.serial_number || `UL-${towerModel}-2026-000`,
+        towerSerial: selectedTower?.serial_number || undefined,
         billingMonth: genBillingMonth,
         start_date: startDate,
         end_date: endDate,
@@ -249,7 +251,7 @@ export const BillingManagement: React.FC = () => {
         totalMinutesUsed: clampedMinutes,
         ratePerBaseMin: clampedBaseRate,
         ratePerIncMin: clampedIncRate,
-        baseMinutesThreshold: 90,
+        baseMinutesThreshold: 1800,
         discountPct: clampedDiscount,
         notes: genNotes.trim()
       };
@@ -271,9 +273,9 @@ export const BillingManagement: React.FC = () => {
     if (!confirm('Run automated monthly billing cycle for all active towers and surgical usage?')) return;
     setIsAutoBilling(true);
     try {
-      const generated = await autoGenerateMonthlyInvoices();
+      const result = await autoGenerateMonthlyInvoices();
       await loadAllData();
-      alert(`Automated billing run complete! Generated ${generated?.length || 0} statutory invoices.`);
+      alert(`Automated billing run complete! Generated ${result.generatedCount} statutory invoices.`);
     } catch (err) {
       console.error('Failed automated billing cycle', err);
       alert('Automated billing run failed. Please check network logs.');
@@ -285,6 +287,7 @@ export const BillingManagement: React.FC = () => {
   const handleOpenRecordPayment = (inv: Invoice) => {
     setPaymentInvoice(inv);
     setPayAmount(inv.balanceDue ?? (inv as any).balance_due ?? (inv as any).net_payable ?? 0);
+    setPayMethod('NEFT_RTGS');
     setPayUtr('');
     setPayNotes('');
     setIsRecordPaymentModalOpen(true);
@@ -337,7 +340,7 @@ export const BillingManagement: React.FC = () => {
     if (isZero) {
       setApproveReason('Verified: Zero usage statement approved for customer visibility (No payment required)');
     } else {
-      setApproveReason(inv.invoiceNumber.startsWith('ADV-')
+      setApproveReason((inv.invoiceNumber || '').startsWith('ADV-')
         ? 'Verified and approved onboarding advance invoice.'
         : 'Verified monthly surgical usage against physical OT records.');
     }
@@ -679,7 +682,7 @@ export const BillingManagement: React.FC = () => {
                         </button>
                       )}
 
-                      {inv.status !== 'PAID' && inv.status !== 'PENDING_APPROVAL' && Number(inv.totalPayable ?? 0) > 0 && !inv.noPaymentRequired && (
+                      {!['PAID', 'CANCELLED', 'DRAFT', 'PENDING_APPROVAL'].includes(inv.status) && Number(inv.balanceDue ?? 0) > 0 && !inv.noPaymentRequired && (
                         <button
                           onClick={() => handleOpenRecordPayment(inv)}
                           className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-colors cursor-pointer"
