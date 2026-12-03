@@ -850,8 +850,9 @@ const CustomerManagement: React.FC = () => {
                     <span className="text-white font-medium">{t.tower_id} <span className="text-xs text-gray-500 ml-2">({t.status})</span></span>
                     <button 
                       onClick={() => handleUnassignTower(t.tower_id)}
-                      disabled={isUpdatingTowers}
-                      className="text-xs text-red-400 hover:text-red-300 disabled:opacity-50 transition-colors"
+                      disabled={isUpdatingTowers || Boolean(t.is_surgery_active)}
+                      title={t.is_surgery_active ? 'Disabled while surgery is active (waiting for Hub conclusion)' : 'Unassign tower'}
+                      className="text-xs text-red-400 hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       Remove
                     </button>

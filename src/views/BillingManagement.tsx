@@ -637,7 +637,9 @@ export const BillingManagement: React.FC = () => {
                     <td className="py-4 px-4">
                       <p className="font-bold text-cyan-300">{inv.towerId || (inv as any).tower_id || 'N/A'} ({inv.towerModel || (inv as any).model || 'LUMINA'})</p>
                       <p className="text-[10px] text-gray-400 mt-0.5">
-                        {Number(inv.surgeriesCount ?? (inv as any).surgeries_count ?? 0)} Surgeries • {Number(inv.totalMinutesUsed ?? (inv as any).total_minutes ?? 0).toLocaleString()} mins
+                        {inv.kind === 'ADVANCE' || (inv.invoiceNumber || '').startsWith('ADV-')
+                          ? 'Onboarding Advance'
+                          : `${Number(inv.surgeriesCount ?? (inv as any).surgeries_count ?? 0)} Surgeries • ${Number(inv.totalMinutesUsed ?? (inv as any).total_minutes ?? 0).toLocaleString()} mins`}
                       </p>
                     </td>
 

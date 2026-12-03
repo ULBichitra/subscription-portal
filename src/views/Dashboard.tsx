@@ -153,33 +153,9 @@ const Dashboard: React.FC = () => {
       return 0;
     }
     const serverSec = tower.session_elapsed_sec ?? tower.elapsed_sec ?? (activeSession as any)?.session_elapsed_sec ?? (activeSession as any)?.elapsed_sec;
-    const now = Date.now();
-    const entry = monotonicClocksRef.current.get(tower.tower_id);
-    let validServerSec = (serverSec !== undefined && serverSec !== null && !isNaN(Number(serverSec)) && Number(serverSec) >= 0) ? Number(serverSec) : null;
-
-    if (validServerSec === null) {
-      const startTimeStr = tower.session_start_time ?? (activeSession as any)?.start_time;
-      if (startTimeStr) {
-        const startMs = new Date(startTimeStr).getTime();
-        if (!isNaN(startMs) && startMs > 0 && startMs <= now) {
-          validServerSec = Math.max(0, Math.floor((now - startMs) / 1000));
-        }
-      }
-    }
-
-    if (entry) {
-      if (validServerSec !== null && validServerSec !== entry.lastServerSec) {
-        entry.lastServerSec = validServerSec;
-        entry.lastSec = Math.max(entry.lastSec, validServerSec);
-        entry.localMs = now;
-        return entry.lastSec;
-      }
-      return entry.lastSec + Math.max(0, Math.floor((now - entry.localMs) / 1000));
-    } else {
-      const init = validServerSec ?? 0;
-      monotonicClocksRef.current.set(tower.tower_id, { lastServerSec: validServerSec, lastSec: init, localMs: now });
-      return init;
-    }
+    return serverSec !== undefined && serverSec !== null && !isNaN(Number(serverSec)) && Number(serverSec) >= 0
+      ? Math.floor(Number(serverSec))
+      : 0;
   }, []);
 
   useEffect(() => {
@@ -352,7 +328,7 @@ const Dashboard: React.FC = () => {
       if (!data?.session_id) return;
       const isSurgeryActive = data.is_surgery_active !== undefined
         ? Boolean(data.is_surgery_active)
-        : (data.status === 'ACTIVE' || data.status === 'RUNNING');
+        : ['ACTIVE', 'RUNNING', 'IN_PROGRESS', 'ONGOING'].includes(String(data.status || '').toUpperCase());
 
       if (!isSurgeryActive && data.tower_id) {
         monotonicClocksRef.current.delete(data.tower_id);

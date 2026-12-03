@@ -105,30 +105,9 @@ const TowerManagement: React.FC = () => {
       return 0;
     }
     const serverSec = tower.session_elapsed_sec ?? tower.elapsed_sec;
-    const now = Date.now();
-    const entry = monotonicClocksRef.current.get(tower.tower_id);
-    let validServerSec = (serverSec !== undefined && serverSec !== null && !isNaN(Number(serverSec)) && Number(serverSec) >= 0) ? Number(serverSec) : null;
-
-    if (validServerSec === null && tower.session_start_time) {
-      const startMs = new Date(tower.session_start_time).getTime();
-      if (!isNaN(startMs) && startMs > 0 && startMs <= now) {
-        validServerSec = Math.max(0, Math.floor((now - startMs) / 1000));
-      }
-    }
-
-    if (entry) {
-      if (validServerSec !== null && validServerSec !== entry.lastServerSec) {
-        entry.lastServerSec = validServerSec;
-        entry.lastSec = Math.max(entry.lastSec, validServerSec);
-        entry.localMs = now;
-        return entry.lastSec;
-      }
-      return entry.lastSec + Math.max(0, Math.floor((now - entry.localMs) / 1000));
-    } else {
-      const init = validServerSec ?? 0;
-      monotonicClocksRef.current.set(tower.tower_id, { lastServerSec: validServerSec, lastSec: init, localMs: now });
-      return init;
-    }
+    return serverSec !== undefined && serverSec !== null && !isNaN(Number(serverSec)) && Number(serverSec) >= 0
+      ? Math.floor(Number(serverSec))
+      : 0;
   }, []);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -1038,6 +1017,7 @@ const TowerManagement: React.FC = () => {
                       {(tower.status === 'UNASSIGNED' || !tower.customer_id) && !isHospitalAdmin && (
                         <button
                           type="button"
+                          disabled={Boolean(tower.is_surgery_active)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedTower(tower);
@@ -1045,8 +1025,8 @@ const TowerManagement: React.FC = () => {
                             setAssignTargetDistributorId(tower.distributor_id || '');
                             setIsAssignModalOpen(true);
                           }}
-                          className="text-[10px] bg-amber-500 hover:bg-amber-400 text-amber-950 font-black px-2.5 py-1 rounded-lg border border-amber-400/60 transition-colors shadow flex items-center gap-1 cursor-pointer"
-                          title="Assign Customer"
+                          className="text-[10px] bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-amber-950 font-black px-2.5 py-1 rounded-lg border border-amber-400/60 transition-colors shadow flex items-center gap-1 cursor-pointer"
+                          title={tower.is_surgery_active ? 'Disabled while surgery is active (waiting for Hub conclusion)' : 'Assign Customer'}
                         >
                           <span>⚡</span>
                           <span>Assign Customer</span>
@@ -1055,6 +1035,7 @@ const TowerManagement: React.FC = () => {
                       {canModifyPlans && (
                         <button
                           type="button"
+                          disabled={Boolean(tower.is_surgery_active)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setReassignTowerId(tower.tower_id);
@@ -1062,8 +1043,8 @@ const TowerManagement: React.FC = () => {
                             setReassignDistributorId(tower.distributor_id || '');
                             setIsReassignModalOpen(true);
                           }}
-                          className="text-[10px] bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 px-2 py-0.5 rounded-lg border border-indigo-500/30 transition-colors font-medium"
-                          title="Transfer / Reassign Customer"
+                          className="text-[10px] bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 disabled:opacity-40 disabled:cursor-not-allowed px-2 py-0.5 rounded-lg border border-indigo-500/30 transition-colors font-medium"
+                          title={tower.is_surgery_active ? 'Disabled while surgery is active (waiting for Hub conclusion)' : 'Transfer / Reassign Customer'}
                         >
                           Transfer
                         </button>
@@ -1263,14 +1244,15 @@ const TowerManagement: React.FC = () => {
                   (tower.status === 'UNASSIGNED' || !tower.customer_id) ? (
                     <button
                       type="button"
-                      title="Assign Customer & Subscription Plan"
+                      disabled={Boolean(tower.is_surgery_active)}
+                      title={tower.is_surgery_active ? 'Disabled while surgery is active (waiting for Hub conclusion)' : 'Assign Customer & Subscription Plan'}
                       onClick={() => {
                         setSelectedTower(tower);
                         setAssignTargetCustomerId(tower.customer_id || '');
                         setAssignTargetDistributorId(tower.distributor_id || '');
                         setIsAssignModalOpen(true);
                       }}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-amber-950 border border-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-amber-950 border border-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer"
                     >
                       <span>⚡</span>
                       <span>Assign Customer</span>

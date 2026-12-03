@@ -223,26 +223,30 @@ const SessionLogs: React.FC = () => {
     return () => clearInterval(timer);
   }, [hasOngoingSession]);
 
-  // Exact seconds extractor: prioritizes hardware hub_duration_seconds & duration_sec over ceiling duration_min
+  // Exact seconds extractor: ongoing sessions strictly use server heartbeat session_elapsed_sec
   const getExactSessionSeconds = (session: Session): number => {
     const ongoing = isSessionOngoing(session.status);
-    if (!ongoing) {
-      const hubSec = (session as any).hub_duration_seconds;
-      if (hubSec !== undefined && hubSec !== null && !isNaN(Number(hubSec)) && Number(hubSec) > 0) {
-        return Math.floor(Number(hubSec));
-      }
-      const durSec = (session as any).duration_sec;
-      if (durSec !== undefined && durSec !== null && !isNaN(Number(durSec)) && Number(durSec) > 0) {
-        return Math.floor(Number(durSec));
-      }
+    if (ongoing) {
       const elapsed = session.session_elapsed_sec ?? session.elapsed_sec;
-      if (elapsed !== undefined && elapsed !== null && !isNaN(Number(elapsed)) && Number(elapsed) > 0) {
-        return Math.floor(Number(elapsed));
-      }
+      return elapsed !== undefined && elapsed !== null && !isNaN(Number(elapsed)) && Number(elapsed) >= 0
+        ? Math.floor(Number(elapsed))
+        : 0;
+    }
+    const hubSec = (session as any).hub_duration_seconds;
+    if (hubSec !== undefined && hubSec !== null && !isNaN(Number(hubSec)) && Number(hubSec) > 0) {
+      return Math.floor(Number(hubSec));
+    }
+    const durSec = (session as any).duration_sec;
+    if (durSec !== undefined && durSec !== null && !isNaN(Number(durSec)) && Number(durSec) > 0) {
+      return Math.floor(Number(durSec));
+    }
+    const elapsed = session.session_elapsed_sec ?? session.elapsed_sec;
+    if (elapsed !== undefined && elapsed !== null && !isNaN(Number(elapsed)) && Number(elapsed) > 0) {
+      return Math.floor(Number(elapsed));
     }
     if (session.start_time) {
       const t0 = new Date(session.start_time).getTime();
-      const t1 = session.end_time ? new Date(session.end_time).getTime() : (ongoing ? Date.now() : NaN);
+      const t1 = session.end_time ? new Date(session.end_time).getTime() : NaN;
       if (!isNaN(t0) && !isNaN(t1) && t1 >= t0) {
         return Math.floor((t1 - t0) / 1000);
       }

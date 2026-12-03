@@ -1652,20 +1652,28 @@ export const normalizeInvoice = (raw: any): Invoice => {
   const dueDate = raw.dueDate ?? raw.due_date ?? (raw.billing_period_end ? String(raw.billing_period_end).slice(0, 10) : '');
   const issueDate = raw.issueDate ?? (raw.created_at ? String(raw.created_at).slice(0, 10) : (raw.createdAt ? String(raw.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10)));
   const items = (raw.lineItems || raw.line_items || raw.items || []).map(normalizeLineItem);
-  const totalDurationSec = Number(raw.totalDurationSec ?? raw.total_duration_sec ?? meta.totalDurationSec ?? 0);
+  const firstPos = (...vals: any[]): number => {
+    for (const v of vals) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+    return 0;
+  };
+  const totalDurationSec = firstPos(raw.totalDurationSec, raw.total_duration_sec, meta.totalDurationSec);
   const minsFromItems = items.reduce(
     (sum: number, li: InvoiceLineItem) => (/usage|minute|freedom|base|inc/i.test(li.description) ? sum + li.quantity : sum),
     0,
   );
-  const totalMinutesUsed = Number(
-    raw.totalMinutesUsed ??
-      raw.totalMinutes ??
-      raw.total_minutes ??
-      raw.total_consumed_min ??
-      meta.totalMinutes ??
-      (totalDurationSec > 0 ? Math.round((totalDurationSec / 60) * 100) / 100 : minsFromItems),
+  const totalMinutesUsed = firstPos(
+    raw.totalMinutesUsed,
+    raw.totalMinutes,
+    raw.total_minutes,
+    raw.total_consumed_min,
+    meta.totalMinutes,
+    totalDurationSec > 0 ? Math.round((totalDurationSec / 60) * 100) / 100 : 0,
+    minsFromItems,
   );
-  const surgeriesCount = Number(raw.surgeriesCount ?? raw.surgeries_count ?? meta.surgeries ?? 0);
+  const surgeriesCount = firstPos(raw.surgeriesCount, raw.surgeries_count, meta.surgeries);
   const invNumber = raw.invoiceNumber || raw.invoice_number || raw.id || '';
   const kind: 'ADVANCE' | 'USAGE' =
     raw.kind === 'ADVANCE' || invNumber.startsWith('ADV-') || Boolean(meta.isAdvanceInvoice) ? 'ADVANCE' : 'USAGE';
