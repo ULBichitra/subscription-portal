@@ -779,6 +779,24 @@ export const generateSupportToken = async (
   return response.data;
 };
 
+export interface EmergencyHubOtpResponse {
+  ack: boolean;
+  tower_id: string;
+  hub_serial: string;
+  nonce: string;
+  hours: number;
+  otp: string;
+  expires_in_sec: number;
+}
+
+export const generateEmergencyHubOtp = async (
+  tower_id: string,
+  payload: { nonce: string; hours: number; reason?: string; hub_serial?: string }
+): Promise<EmergencyHubOtpResponse> => {
+  const response = await api.post(`/portal/towers/${encodeURIComponent(tower_id)}/emergency-otp`, payload);
+  return response.data;
+};
+
 export interface AuditEvent {
   id: string;
   audit_id?: string;

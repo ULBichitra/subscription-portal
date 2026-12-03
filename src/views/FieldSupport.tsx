@@ -7,7 +7,7 @@ import {
   getFieldSupportCodes,
   generateFieldSupportCode,
   revokeFieldSupportCode,
-  computeMaintenanceChallengeOtp,
+  generateEmergencyHubOtp,
   listComplaints,
   addComplaintComment,
   type FieldSupportCode,
@@ -44,11 +44,14 @@ const FieldSupport: React.FC = () => {
   const [targetTower, setTargetTower] = useState('');
 
   // Challenge-Response Studio State
-  const [studioTowerId, setStudioTowerId] = useState('TOWER-001');
+  const [studioTowerId, setStudioTowerId] = useState('TWR_001');
   const [challengeNonce, setChallengeNonce] = useState('');
+  const [otpHours, setOtpHours] = useState<number>(2);
+  const [otpReason, setOtpReason] = useState('');
+  const [isComputingOtp, setIsComputingOtp] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
   const [otpExpiration, setOtpExpiration] = useState<Date | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState<number>(3600);
+  const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [copied, setCopied] = useState(false);
 
   // Assigned Field Tickets State
@@ -107,22 +110,30 @@ const FieldSupport: React.FC = () => {
     }
   };
 
-  const handleComputeOtp = (e: React.FormEvent) => {
+  const handleComputeOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!challengeNonce.trim()) {
-      addToast('Please enter the 8-character device challenge nonce.', 'error');
+    const cleanNonce = challengeNonce.trim().toUpperCase();
+    if (!/^[0-9A-F]{8}$/.test(cleanNonce)) {
+      addToast('Challenge nonce must be 8 hexadecimal characters from the tower screen.', 'error');
       return;
     }
-    if (challengeNonce.trim().length !== 8) {
-      addToast('Challenge nonce must be exactly 8 alphanumeric characters.', 'error');
-      return;
+    setIsComputingOtp(true);
+    try {
+      const res = await generateEmergencyHubOtp(studioTowerId, {
+        nonce: cleanNonce,
+        hours: otpHours,
+        reason: otpReason.trim() || undefined,
+      });
+      setGeneratedOtp(res.otp);
+      const ttl = res.expires_in_sec || 900;
+      setOtpExpiration(new Date(Date.now() + ttl * 1000));
+      setSecondsLeft(ttl);
+      addToast(`Computed 8-digit Hub unlock OTP (${res.hours}h) for ${studioTowerId}`, 'success');
+    } catch (err: any) {
+      addToast(err?.response?.data?.message || err?.response?.data?.detail || 'Failed to derive Hub OTP', 'error');
+    } finally {
+      setIsComputingOtp(false);
     }
-
-    const res = computeMaintenanceChallengeOtp(studioTowerId, challengeNonce);
-    setGeneratedOtp(res.otp);
-    setOtpExpiration(res.expiresAt);
-    setSecondsLeft(res.secondsRemaining);
-    addToast(`Computed 6-digit maintenance OTP for ${studioTowerId}`, 'success');
   };
 
   const handleCopyOtp = () => {
@@ -299,7 +310,7 @@ const FieldSupport: React.FC = () => {
               <Key className="w-5 h-5 text-blue-400" /> Challenge-Response OTP Generator
             </h2>
             <p className="text-xs text-gray-400 mb-5">
-              Enter the target Tower ID and the 8-character challenge nonce displayed on the offline tower's touchscreen to derive a 60-minute time-locked 6-digit maintenance OTP.
+              Enter the target Tower ID, duration preset, and 8-character hex nonce shown on the offline tower touchscreen to derive an 8-digit HMAC-SHA256 Hub unlock code.
             </p>
 
             <form onSubmit={handleComputeOtp} className="space-y-4">
@@ -317,27 +328,63 @@ const FieldSupport: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
-                  8-Character Challenge Nonce *
+                  Unlock Duration (Hours) *
+                </label>
+                <div className="grid grid-cols-6 gap-2">
+                  {[1, 2, 4, 8, 12, 24].map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setOtpHours(h)}
+                      className={`py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                        otpHours === h
+                          ? 'bg-blue-600/30 text-blue-200 border-blue-400'
+                          : 'bg-black/40 text-gray-400 border-white/10 hover:text-white'
+                      }`}
+                    >
+                      {h}h
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
+                  8-Character Hex Challenge Nonce *
                 </label>
                 <input
                   type="text"
                   maxLength={8}
                   placeholder="e.g. A9F37C21"
                   value={challengeNonce}
-                  onChange={(e) => setChallengeNonce(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                  onChange={(e) => setChallengeNonce(e.target.value.toUpperCase().replace(/[^0-9A-F]/g, ''))}
                   className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-mono text-lg tracking-widest uppercase focus:outline-none focus:border-blue-500 transition-colors"
                   required
                 />
                 <span className="text-[11px] text-gray-500 mt-1 block">
-                  {challengeNonce.length}/8 characters entered
+                  {challengeNonce.length}/8 hex characters entered
                 </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
+                  Audit Reason (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Emergency surgery with offline mediator link"
+                  value={otpReason}
+                  onChange={(e) => setOtpReason(e.target.value)}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isComputingOtp}
+                className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Key className="w-4 h-4" /> Compute Maintenance OTP
+                <Key className="w-4 h-4" /> {isComputingOtp ? 'Deriving Hub OTP...' : 'Compute 8-Digit Hub OTP'}
               </button>
             </form>
           </GlassCard>
@@ -347,7 +394,7 @@ const FieldSupport: React.FC = () => {
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4" /> Authenticated 6-Digit Maintenance Code
+                  <ShieldCheck className="w-4 h-4" /> Authenticated 8-Digit Hub Unlock Code
                 </span>
                 {generatedOtp && (
                   <span className="flex items-center gap-1 text-xs font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
