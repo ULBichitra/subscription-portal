@@ -343,7 +343,7 @@ const TowerManagement: React.FC = () => {
       if (!data?.tower_id) return;
       const isSurgeryActive = data.is_surgery_active !== undefined
         ? Boolean(data.is_surgery_active)
-        : (data.status === 'ACTIVE' || data.status === 'RUNNING');
+        : ['ACTIVE', 'RUNNING', 'IN_PROGRESS', 'ONGOING'].includes(String(data.status || '').toUpperCase());
 
       if (!isSurgeryActive) {
         monotonicClocksRef.current.delete(data.tower_id);

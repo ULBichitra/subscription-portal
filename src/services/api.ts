@@ -570,6 +570,14 @@ export const getSessionTimeline = async (session_id: string): Promise<SessionTim
   return response.data;
 };
 
+export const adminResolveSession = async (
+  session_id: string,
+  payload: { reason: string; resolved_seconds?: number }
+): Promise<{ ack: boolean; session: Session }> => {
+  const response = await api.post(`/portal/sessions/${session_id}/admin-resolve`, payload);
+  return response.data;
+};
+
 export const getCustomers = async (): Promise<Customer[]> => {
   const response = await api.get('/portal/customers');
   const d = response.data;

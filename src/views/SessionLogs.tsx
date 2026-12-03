@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import GlassCard from '../components/ui/GlassCard';
 import DataTable from '../components/ui/DataTable';
-import { getSessions, getSessionTimeline, getSystemLogs } from '../services/api';
+import { getSessions, getSessionTimeline, getSystemLogs, adminResolveSession } from '../services/api';
 import type { Session, SystemLogEntry } from '../services/api';
 import { realtimeClient, subscribeRealtime } from '../services/realtime';
 import { useToast } from '../components/ui/ToastProvider';
@@ -18,12 +18,25 @@ const parsePortalUser = () => {
 const isSessionOngoing = (status?: string) =>
   ['IN_PROGRESS', 'ACTIVE', 'OnGoing'].includes(String(status || ''));
 
+const formatStatusLabel = (status?: string) =>
+  status === 'ADMINISTRATIVELY_CLOSED' ? 'Admin Closed' : String(status || 'UNKNOWN');
+
+const statusBadgeClass = (status?: string) => {
+  if (isSessionOngoing(status)) return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+  if (status === 'ADMINISTRATIVELY_CLOSED') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+  if (['ABORTED', 'CANCELLED'].includes(String(status || '').toUpperCase())) {
+    return 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+  }
+  return 'bg-zinc-800 text-gray-300 border-zinc-700';
+};
+
 const SessionLogs: React.FC = () => {
   const { addToast } = useToast();
   
   // RBAC Permission Check
   const currentUser = useMemo(() => parsePortalUser(), []);
   const userRole = currentUser.role || '';
+  const isSuperadmin = userRole === 'superadmin';
   // Hide Tab 2 if user role is subscription_manager or hospital_admin
   const canViewDetailedLogs = userRole !== 'subscription_manager' && userRole !== 'hospital_admin';
 
@@ -35,6 +48,10 @@ const SessionLogs: React.FC = () => {
   const [isLoadingSessions, setIsLoadingSessions] = useState(true);
   const [sessionSearchTerm, setSessionSearchTerm] = useState('');
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [resolveOpen, setResolveOpen] = useState(false);
+  const [resolveReason, setResolveReason] = useState('');
+  const [resolveSeconds, setResolveSeconds] = useState('');
+  const [isResolving, setIsResolving] = useState(false);
 
   // Tab 2: Live Telemetry & Delta Log state
   const [systemLogs, setSystemLogs] = useState<SystemLogEntry[]>([]);
@@ -350,6 +367,41 @@ const SessionLogs: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleAdminResolve = async () => {
+    if (!selectedSession || isResolving) return;
+    const reason = resolveReason.trim();
+    if (reason.length < 10) {
+      addToast('Regulatory closure reason must be at least 10 characters', 'error');
+      return;
+    }
+    const payload: { reason: string; resolved_seconds?: number } = { reason };
+    if (resolveSeconds.trim() !== '') {
+      const sec = Number(resolveSeconds.trim());
+      if (!Number.isFinite(sec) || sec < 0) {
+        addToast('Verified duration seconds must be a non-negative number', 'error');
+        return;
+      }
+      payload.resolved_seconds = Math.round(sec);
+    }
+    setIsResolving(true);
+    try {
+      const res = await adminResolveSession(selectedSession.session_id, payload);
+      const updated = res?.session;
+      if (updated) {
+        setSessions((prev) => prev.map((s) => (s.session_id === updated.session_id ? { ...s, ...updated } : s)));
+        setSelectedSession((prev) => (prev ? { ...prev, ...updated } : null));
+      }
+      setResolveOpen(false);
+      setResolveReason('');
+      setResolveSeconds('');
+      addToast('Session administratively closed with Part 11 audit seal', 'success');
+    } catch (err: any) {
+      addToast(err?.response?.data?.message || 'Failed to close session', 'error');
+    } finally {
+      setIsResolving(false);
+    }
+  };
+
   // Session History Columns
   const sessionColumns: any[] = [
     { header: 'Session ID', accessor: (row: Session) => <span className="font-mono text-xs text-gray-400">{row.session_id.substring(0, 8)}...</span> },
@@ -384,12 +436,8 @@ const SessionLogs: React.FC = () => {
     { 
       header: 'Status', 
       accessor: (row: Session) => (
-        <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${
-          isSessionOngoing(row.status) ? 'bg-green-500/20 text-green-400 border-green-500/30' :
-          ['ABORTED', 'CANCELLED'].includes(String(row.status || '').toUpperCase()) ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' :
-          'bg-gray-500/20 text-gray-400 border-gray-500/30'
-        }`}>
-          {row.status}
+        <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${statusBadgeClass(row.status)}`}>
+          {formatStatusLabel(row.status)}
         </span>
       )
     },
@@ -398,6 +446,9 @@ const SessionLogs: React.FC = () => {
       accessor: (row: Session) => (
         <button 
           onClick={async () => {
+            setResolveOpen(false);
+            setResolveReason('');
+            setResolveSeconds('');
             setSelectedSession(row);
             try {
               const tl: any = await getSessionTimeline(row.session_id);
@@ -730,12 +781,8 @@ const SessionLogs: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-gray-400 uppercase tracking-wider block">Status</span>
-                  <span className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${
-                    selectedSession.status === 'ACTIVE'
-                      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                      : 'bg-zinc-800 text-gray-300 border-zinc-700'
-                  }`}>
-                    {selectedSession.status}
+                  <span className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${statusBadgeClass(selectedSession.status)}`}>
+                    {formatStatusLabel(selectedSession.status)}
                   </span>
                 </div>
               </div>
@@ -800,6 +847,67 @@ const SessionLogs: React.FC = () => {
                 </div>
               </div>
 
+              {/* Superadmin-only Part 11 Escape Hatch for Unrecoverable Open Sessions */}
+              {isSuperadmin && isSessionOngoing(selectedSession.status) && (
+                <div className="p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        Part 11 Administrative Closure (Superadmin)
+                      </h4>
+                      <p className="text-[11px] text-gray-400">
+                        Use only when the Hub hardware cannot deliver final 0x22 telemetry (e.g., permanent hardware loss).
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setResolveOpen((v) => !v)}
+                      className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {resolveOpen ? 'Hide Form' : 'Administrative Close'}
+                    </button>
+                  </div>
+                  {resolveOpen && (
+                    <div className="space-y-3 pt-2 border-t border-amber-500/15">
+                      <div>
+                        <label className="text-[11px] text-gray-300 block mb-1">
+                          Regulatory Audit Reason (min 10 characters) *
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={resolveReason}
+                          onChange={(e) => setResolveReason(e.target.value)}
+                          placeholder="e.g., Hub motherboard destroyed during RMA; verified OR log duration..."
+                          className="w-full px-3 py-2 bg-black/60 border border-white/15 rounded-lg text-xs text-white focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div className="sm:w-56">
+                          <label className="text-[11px] text-gray-300 block mb-1">
+                            Verified Duration Seconds (optional, default 0)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={resolveSeconds}
+                            onChange={(e) => setResolveSeconds(e.target.value)}
+                            placeholder="0"
+                            className="w-full px-3 py-1.5 bg-black/60 border border-white/15 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+                          />
+                        </div>
+                        <button
+                          onClick={handleAdminResolve}
+                          disabled={isResolving || resolveReason.trim().length < 10}
+                          className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                        >
+                          {isResolving ? 'Sealing...' : 'Confirm Administrative Close'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Technical Inspection Details */}
               <details className="bg-black/40 p-3 rounded-xl border border-white/5 text-xs text-gray-400">
                 <summary className="cursor-pointer font-mono font-medium hover:text-white">
@@ -813,7 +921,7 @@ const SessionLogs: React.FC = () => {
             
             <div className="p-4 border-t border-white/10 flex justify-end gap-3 bg-black/40">
               <button 
-                onClick={() => setSelectedSession(null)}
+                onClick={() => { setSelectedSession(null); setResolveOpen(false); }}
                 className="px-5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 Close Case Summary
