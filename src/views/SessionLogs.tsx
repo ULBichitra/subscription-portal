@@ -349,7 +349,19 @@ const SessionLogs: React.FC = () => {
   // Session History Columns
   const sessionColumns: any[] = [
     { header: 'Session ID', accessor: (row: Session) => <span className="font-mono text-xs text-gray-400">{row.session_id.substring(0, 8)}...</span> },
-    { header: 'Tower', accessor: (row: Session) => <span className="font-semibold text-white font-mono">{row.tower_id}</span> },
+    {
+      header: 'Tower',
+      accessor: (row: Session) => (
+        <div className="flex items-center gap-1.5">
+          <span className="font-semibold text-white font-mono">{row.tower_id}</span>
+          {(row as any).session_type === 'IN_HOUSE_TEST' && (
+            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              IN-HOUSE TEST
+            </span>
+          )}
+        </div>
+      ),
+    },
     { header: 'Start Time', accessor: (row: Session) => new Date(row.start_time).toLocaleString() },
     { 
       header: 'Duration', 
