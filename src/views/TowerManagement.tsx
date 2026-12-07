@@ -190,7 +190,10 @@ const TowerManagement: React.FC = () => {
         getSubscriptions(),
         isHospitalAdmin ? Promise.resolve([]) : getCustomers()
       ]);
-      if (towersRes.status === 'fulfilled') setTowers(towersRes.value);
+      if (towersRes.status === 'fulfilled') {
+        setTowers(towersRes.value);
+        setSelectedTower(prev => prev ? (towersRes.value.find((t: Tower) => t.tower_id === prev.tower_id) ?? prev) : null);
+      }
       else console.error("Error fetching towers", towersRes.reason);
 
       if (subsRes.status === 'fulfilled') setSubscriptions(subsRes.value);

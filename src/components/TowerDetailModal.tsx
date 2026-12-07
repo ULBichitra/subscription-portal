@@ -221,6 +221,9 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
     }
   };
 
+  const isSurgeryLocked = Boolean(tower.is_surgery_active);
+  const surgeryLockTip = 'Disabled while surgery is active (waiting for Hub conclusion)';
+
   return (
     <Modal
       isOpen={isOpen}
@@ -322,7 +325,7 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
 
             {['superadmin', 'subscription_manager'].includes(userRole) && (
               <div className="flex items-center gap-2">
-                {tower.suspension_active ? (
+                {(tower.suspension_active || tower.status === 'SUSPENDED') ? (
                   <button
                     type="button"
                     onClick={handleReactivate}
@@ -458,8 +461,10 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                     {onOpenAssignModal && (
                       <button
                         type="button"
+                        disabled={isSurgeryLocked}
+                        title={isSurgeryLocked ? surgeryLockTip : (tower.customer_id ? 'Reassign Facility' : 'Assign Facility')}
                         onClick={() => onOpenAssignModal(tower)}
-                        className="px-2.5 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"
+                        className="px-2.5 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 disabled:opacity-40 disabled:cursor-not-allowed text-blue-300 border border-blue-500/30 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"
                       >
                         <UserCheck className="w-3.5 h-3.5" />
                         {tower.customer_id ? 'Reassign Facility' : 'Assign Facility'}
@@ -468,8 +473,10 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                     {onOpenTransferModal && isSubscriptionManager && (
                       <button
                         type="button"
+                        disabled={isSurgeryLocked}
+                        title={isSurgeryLocked ? surgeryLockTip : 'Transfer Facility Ownership'}
                         onClick={() => onOpenTransferModal(tower)}
-                        className="px-2.5 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"
+                        className="px-2.5 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 disabled:opacity-40 disabled:cursor-not-allowed text-purple-300 border border-purple-500/30 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"
                       >
                         <ArrowRightLeft className="w-3.5 h-3.5" /> Transfer Facility
                       </button>
@@ -517,14 +524,17 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                     <div className="flex gap-2">
                       <input
                         type="text"
+                        disabled={isSurgeryLocked || isReplacingPc}
+                        title={isSurgeryLocked ? surgeryLockTip : undefined}
                         value={replacePcTargetId}
                         onChange={(e) => setReplacePcTargetId(e.target.value)}
                         placeholder="Target new tower_id (e.g. TWR_009)"
-                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white"
+                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white disabled:opacity-40 disabled:cursor-not-allowed"
                       />
                       <button
                         type="button"
-                        disabled={isReplacingPc || !replacePcTargetId.trim()}
+                        disabled={isSurgeryLocked || isReplacingPc || !replacePcTargetId.trim()}
+                        title={isSurgeryLocked ? surgeryLockTip : 'Transfer / Replace Medical PC'}
                         onClick={async () => {
                           const targetId = replacePcTargetId.trim();
                           if (!targetId) return;
@@ -541,7 +551,7 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                             setIsReplacingPc(false);
                           }
                         }}
-                        className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                        className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg"
                       >
                         {isReplacingPc ? 'Moving...' : 'Replace PC'}
                       </button>
@@ -589,6 +599,7 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                       {sessions.map((s) => {
                         const dur = s.duration_min || 0;
                         const durColor = dur > 120 ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : dur > 45 ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+
                         return (
                           <tr key={s.session_id} className="hover:bg-white/5 transition-colors">
                             <td className="py-2.5 px-3 font-mono text-gray-200">
