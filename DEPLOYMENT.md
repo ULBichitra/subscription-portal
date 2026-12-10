@@ -1,6 +1,11 @@
 # Subscription Portal Deployment Guide (`subscription-portal`)
 
-> **Zero Codebase Changes Required**: `subscription-portal` (branch `feat/ui-revamp-univlabs`) supports separate cloud hosting, CDN/static hosting, and same-host Docker Nginx proxies strictly via build args, runtime `/config.json`, or Nginx upstream routing.
+> **Zero Codebase Changes Required**: `subscription-portal` (branch `main` / `feat/ui-revamp-univlabs`) supports separate cloud hosting, CDN/static hosting, and same-host Docker Nginx proxies strictly via build args, runtime `/config.json`, or Nginx upstream routing.
+
+### Cross-Team Handoff (Receive & Share)
+- **Receive from Backend Developer**: Only **`<CLOUD_BACKEND_URL>`** (e.g. `https://api.example.com`). Portal does **not** use `AUDIT_HMAC_SECRET` or `ca-cert.pem` (and never run `generate_pki_certs.py`).
+- **How Portal DevOps uses it**: Pass `VITE_API_URL=https://api.example.com` at build time **or** place `{"apiBaseUrl":"https://api.example.com","wsBaseUrl":"wss://api.example.com"}` in runtime `/config.json` *(no `/api` suffix)*.
+- **Share after deploying**: Give your live **`<CLOUD_PORTAL_URL>`** (`https://portal.example.com`) to the **Backend Developer** *(for `PORTAL_BASE_URL` & `CORS_ALLOWED_ORIGINS`)* and to the **Tester**.
 
 ---
 
