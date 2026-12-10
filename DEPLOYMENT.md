@@ -2,10 +2,15 @@
 
 > **Zero Codebase Changes Required**: `subscription-portal` (branch `main` / `feat/ui-revamp-univlabs`) supports separate cloud hosting, CDN/static hosting, and same-host Docker Nginx proxies strictly via build args, runtime `/config.json`, or Nginx upstream routing.
 
-### Cross-Team Handoff (Receive & Share)
-- **Receive from Backend Developer**: Only **`<CLOUD_BACKEND_URL>`** (e.g. `https://api.example.com`). Portal does **not** use `AUDIT_HMAC_SECRET` or `ca-cert.pem` (and never run `generate_pki_certs.py`).
-- **How Portal DevOps uses it**: Pass `VITE_API_URL=https://api.example.com` at build time **or** place `{"apiBaseUrl":"https://api.example.com","wsBaseUrl":"wss://api.example.com"}` in runtime `/config.json` *(no `/api` suffix)*.
-- **Share after deploying**: Give your live **`<CLOUD_PORTAL_URL>`** (`https://portal.example.com`) to the **Backend Developer** *(for `PORTAL_BASE_URL` & `CORS_ALLOWED_ORIGINS`)* and to the **Tester**.
+### Cross-Team Handoff (Who / Where / Why)
+- **Do NOT generate certs on Portal**: Never generate a CA/PEM here for Backend trust. Portal uses public browser HTTPS (Let's Encrypt / CDN / ALB) or receives **only public `ca-cert.pem`** from the **Backend Developer** in the single special case below.
+
+| Item | From / To Whom | Where Configured in Portal | Why Required |
+| :--- | :--- | :--- | :--- |
+| **`<CLOUD_BACKEND_URL>`** (`https://api.example.com`) | **Receive from Backend Developer** | Build-time `VITE_API_URL` **or** runtime `/config.json` (`apiBaseUrl`, `wsBaseUrl`) *(no `/api` suffix)* | Points the React SPA REST + `/ws` calls at the deployed Backend |
+| **`ca-cert.pem`** *(private Backend TLS + Topology B Nginx ONLY)* | **Receive public file from Backend Developer** *(only if Backend uses `npm run gen:certs` self-signed TLS)* | **Nginx proxy**: `proxy_ssl_trusted_certificate /etc/nginx/certs/ca-cert.pem;` + `proxy_ssl_verify on;`. **Browser users (Topology A direct)**: browsers cannot trust private CAs from static files — use public TLS on Backend/CDN (Let's Encrypt/Cloudflare) or trust `ca-cert.pem` in OS cert store for internal staging | Allows Portal's Nginx upstream proxy (or staging browser OS store) to verify Backend's private HTTPS cert |
+| **`AUDIT_HMAC_SECRET` / `server.key` / `ca-key.pem`** | **Never received by Portal** | N/A | Portal is a browser UI; Part 11 audit HMAC is strictly Backend <-> Mediator |
+| **`<CLOUD_PORTAL_URL>`** (`https://portal.example.com`) | **Share after deploying** -> **Backend Developer** + **Tester** | Backend `PORTAL_BASE_URL` & `CORS_ALLOWED_ORIGINS` | Needed for Backend CORS allowlist and onboarding/reset links |
 
 ---
 
