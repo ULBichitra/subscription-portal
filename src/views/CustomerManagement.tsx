@@ -65,6 +65,7 @@ const CustomerManagement: React.FC = () => {
     customerId: string;
     customerName: string;
     activationToken?: string;
+    activationLink?: string;
   } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -129,8 +130,8 @@ const CustomerManagement: React.FC = () => {
     setResendingUserId(user.id);
     try {
       const res = await resendUserInvitation(user.id);
-      if (res.ack && res.activation_token) {
-        const link = `${window.location.origin}/activate?token=${res.activation_token}`;
+      const link = res.activation_link || (res.activation_token ? `${window.location.origin}/activate?token=${res.activation_token}` : '');
+      if (res.ack && link) {
         setResendInviteModal({
           isOpen: true,
           username: user.username,
@@ -208,8 +209,9 @@ const CustomerManagement: React.FC = () => {
         customer_id: selectedCustomerForDetails.customer_id,
       });
       const token = res.activation_token || res.invitation_token;
-      if (token) {
-        setNewUserActivationLink(`${window.location.origin}/activate?token=${token}`);
+      const link = res.activation_link || (token ? `${window.location.origin}/activate?token=${token}` : '');
+      if (link) {
+        setNewUserActivationLink(link);
       }
       const updatedUsers = await getUsers().catch(() => []);
       setUsers(updatedUsers);
@@ -289,6 +291,7 @@ const CustomerManagement: React.FC = () => {
         const created = await createCustomer(payload);
         const assignedCustId = created?.customer_id || formData.customer_id;
         let activationToken: string | undefined;
+        let activationLink: string | undefined;
         if (inviteAdmin) {
           const adminUsername = adminName.trim() || formData.contact_person?.trim() || `admin_${assignedCustId?.trim()}`;
           const role = formData.organization_type === 'DISTRIBUTOR' ? 'distributor_admin' : 'hospital_admin';
@@ -299,15 +302,17 @@ const CustomerManagement: React.FC = () => {
             customer_id: assignedCustId?.trim(),
           });
           activationToken = userRes.activation_token || userRes.invitation_token;
+          activationLink = userRes.activation_link || (activationToken ? `${window.location.origin}/activate?token=${activationToken}` : undefined);
         }
 
         await fetchData();
 
-        if (inviteAdmin && activationToken) {
+        if (inviteAdmin && (activationLink || activationToken)) {
           setCreatedCustomerResult({
             customerId: (assignedCustId || '').trim(),
             customerName: formData.name!.trim(),
             activationToken,
+            activationLink,
           });
         } else {
           setIsModalOpen(false);
@@ -537,14 +542,15 @@ const CustomerManagement: React.FC = () => {
                 <input
                   type="text"
                   readOnly
-                  value={`${window.location.origin}/activate?token=${createdCustomerResult.activationToken}`}
+                  value={createdCustomerResult.activationLink || `${window.location.origin}/activate?token=${createdCustomerResult.activationToken || ''}`}
                   className="w-full px-3 py-2 text-xs font-mono bg-black/40 border border-white/10 rounded-xl text-blue-300 select-all focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => {
-                    if (createdCustomerResult.activationToken) {
-                      navigator.clipboard.writeText(`${window.location.origin}/activate?token=${createdCustomerResult.activationToken}`);
+                    const linkToCopy = createdCustomerResult.activationLink || (createdCustomerResult.activationToken ? `${window.location.origin}/activate?token=${createdCustomerResult.activationToken}` : '');
+                    if (linkToCopy) {
+                      navigator.clipboard.writeText(linkToCopy);
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2500);
                     }

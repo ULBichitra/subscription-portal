@@ -279,13 +279,14 @@ const UserManagement: React.FC = () => {
     setResendingUserId(user.id);
     try {
       const res = await resendUserInvitation(user.id);
-      if (res.ack && res.activation_token) {
-        const link = `${window.location.origin}/activate?token=${res.activation_token}`;
+      const token = res.activation_token || '';
+      const link = res.activation_link || (token ? `${window.location.origin}/activate?token=${token}` : '');
+      if (res.ack && link) {
         setResendModalData({
           isOpen: true,
           username: user.username,
           email: res.email || user.email || undefined,
-          activationToken: res.activation_token,
+          activationToken: token,
           activationLink: link,
         });
         setResendCopied(false);
@@ -305,19 +306,20 @@ const UserManagement: React.FC = () => {
     setResettingPasswordUserId(targetUser.id);
     try {
       const res = await resetUserPassword(targetUser.id);
-      if (res.ack) {
-        const link = `${window.location.origin}/reset-password?token=${res.reset_token}`;
+      const token = res.reset_token || '';
+      const link = res.reset_link || (token ? `${window.location.origin}/reset-password?token=${token}` : '');
+      if (res.ack && link) {
         setResetModalData({
           isOpen: true,
           username: targetUser.username,
           email: res.email || targetUser.email || undefined,
-          resetToken: res.reset_token,
+          resetToken: token,
           resetLink: link,
         });
         setResetCopied(false);
         addToast(`Password reset link generated for ${targetUser.username}`, 'success');
       } else {
-        addToast(res.message || 'Failed to initiate password reset', 'error');
+        addToast(res.message || 'Failed to generate password reset link (account may be inactive).', 'error');
       }
     } catch (err: any) {
       const msg = err.response?.data?.detail || err.response?.data?.message || 'Failed to initiate password reset';
@@ -414,9 +416,9 @@ const UserManagement: React.FC = () => {
 
       const res = await createUser(payload);
       const token = res.activation_token || res.invitation_token;
-      if (token) {
-        const link = `${window.location.origin}/activate?token=${token}`;
-        setActivationToken(token);
+      const link = res.activation_link || (token ? `${window.location.origin}/activate?token=${token}` : '');
+      if (link) {
+        setActivationToken(token || null);
         setActivationLink(link);
       }
       await fetchUsersList();

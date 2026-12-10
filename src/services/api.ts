@@ -913,6 +913,7 @@ export interface CreateUserResponse {
   user?: UserRecord;
   activation_token?: string;
   invitation_token?: string;
+  activation_link?: string;
   expires_at?: string;
   id?: number;
   username?: string;
@@ -962,6 +963,7 @@ export interface ResendInvitationResponse {
   ack: boolean;
   message?: string;
   activation_token?: string;
+  activation_link?: string;
   email?: string;
   expires_at?: string;
   reason_code?: string;
@@ -972,7 +974,7 @@ export const resendInvitation = async (userId: number): Promise<ResendInvitation
   return response.data;
 };
 
-export const resendUserInvitation = async (userId: number): Promise<{ ack: boolean; activation_token: string; email: string; message?: string }> => {
+export const resendUserInvitation = async (userId: number): Promise<{ ack: boolean; activation_token?: string; activation_link?: string; email?: string; message?: string }> => {
   const response = await api.post(`/portal/users/${userId}/resend-invitation`);
   return response.data;
 };
@@ -1010,7 +1012,7 @@ export const changePassword = async (
 
 export const resetUserPassword = async (
   userId: number
-): Promise<{ ack: boolean; reset_token: string; email: string; message?: string }> => {
+): Promise<{ ack: boolean; reset_token?: string | null; reset_link?: string | null; email?: string; message?: string }> => {
   const response = await api.post(`/portal/users/${userId}/reset-password`);
   return response.data;
 };
