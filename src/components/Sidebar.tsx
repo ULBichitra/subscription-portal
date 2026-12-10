@@ -11,6 +11,7 @@ const normalizeRole = (r?: string): string => {
 
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import { UnivLabsMark } from './UnivLabsMark';
 import { 
   LayoutDashboard, 
   Server, 
@@ -166,7 +167,7 @@ const Sidebar: React.FC<SidebarProps> = ({ userRole, mobileOpen = false, onMobil
 
       <aside className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] md:w-auto md:static md:z-20 ${
         isCollapsed ? 'md:w-20' : 'md:w-68'
-      } flex-shrink-0 border-r border-white/10 bg-zinc-950/95 md:bg-zinc-950/80 backdrop-blur-2xl h-full flex flex-col transition-all duration-300 ease-in-out ${
+      } flex-shrink-0 border-r border-white/10 bg-zinc-950 h-full flex flex-col transition-all duration-300 ease-in-out ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
       }`}>
         
@@ -182,20 +183,7 @@ const Sidebar: React.FC<SidebarProps> = ({ userRole, mobileOpen = false, onMobil
         {/* Brand Header */}
         <div className={`h-16 flex items-center justify-between ${isCollapsed ? 'px-5 md:justify-center md:px-0' : 'px-5'} border-b border-white/10 overflow-hidden`}>
           <div className="flex items-center">
-            <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-zinc-900 border border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.35)] flex-shrink-0">
-              <div className="absolute inset-0 rounded-xl ring-1 ring-emerald-500/50 animate-pulse pointer-events-none" />
-              <svg viewBox="0 0 32 32" fill="none" className="w-5 h-5 text-emerald-400">
-                <path
-                  d="M16 3L4 9V17C4 23.5 9.5 28.5 16 30C22.5 28.5 28 23.5 28 17V9L16 3Z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="16" cy="16" r="4.5" stroke="#38bdf8" strokeWidth="2" />
-                <path d="M16 8V11.5M16 20.5V24M8 16H11.5M20.5 16H24" stroke="#10b981" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            </div>
+            <UnivLabsMark className="w-9 h-9" />
             <div className={`ml-3 flex flex-col overflow-hidden ${isCollapsed ? 'flex md:hidden' : 'flex'}`}>
               <span className="font-extrabold text-base tracking-wider text-white whitespace-nowrap">
                 UNIVLABS CCP

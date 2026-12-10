@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, Printer, CheckCircle, FileText } from 'lucide-react';
+import { X, Printer, CheckCircle } from 'lucide-react';
 import type { Invoice } from '../services/api';
+import { UnivLabsMark } from './UnivLabsMark';
 
 interface InvoicePrintModalProps {
   isOpen: boolean;
@@ -83,9 +84,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
         {/* Modal Action Header (Excluded in print) */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-900/90 no-print">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400">
-              <FileText className="w-5 h-5" />
-            </div>
+            <UnivLabsMark className="w-8 h-8" />
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white">Tax invoice</h3>

@@ -609,7 +609,7 @@ const Dashboard: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="p-6 flex flex-col items-center justify-center text-zinc-500 h-full bg-[#09090b] gap-3">
+      <div className="p-6 flex flex-col items-center justify-center text-zinc-500 h-full bg-zinc-950 gap-3">
         <Activity className="w-8 h-8 text-emerald-400 animate-spin" />
         <span className="text-xs font-mono tracking-widest uppercase">Connecting Telemetry Engine...</span>
       </div>
@@ -617,7 +617,7 @@ const Dashboard: React.FC = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 h-full flex flex-col gap-4 sm:gap-6 overflow-y-auto custom-scrollbar bg-[#09090b]">
+    <div className="p-4 sm:p-6 h-full flex flex-col gap-4 sm:gap-6 overflow-y-auto custom-scrollbar bg-zinc-950">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div className="flex flex-col gap-1">

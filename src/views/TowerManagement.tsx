@@ -798,7 +798,7 @@ const TowerManagement: React.FC = () => {
   const unassignedTowers = towers.filter(t => t.status === 'UNASSIGNED' || (!t.customer_id && !t.distributor_id));
 
   return (
-    <div className="relative -m-6 lg:-m-8 p-6 lg:p-8 min-h-full flex flex-col bg-[#09090b] text-zinc-100 overflow-hidden">
+    <div className="relative -m-6 lg:-m-8 p-6 lg:p-8 min-h-full flex flex-col bg-zinc-950 text-zinc-100 overflow-hidden">
       {/* Ambient Cockpit Radial Glow */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent opacity-80" />
 
@@ -814,7 +814,7 @@ const TowerManagement: React.FC = () => {
 
       {/* Discovered / Unassigned Towers Alert Banner */}
       {unassignedTowers.length > 0 && isSuperAdminOrManager && (
-        <div className="relative z-10 mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg shadow-amber-950/20">
+        <div className="relative z-10 mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg shadow-amber-950/20">
           <div className="flex items-start sm:items-center gap-3">
             <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xl flex-shrink-0">
               ⚡

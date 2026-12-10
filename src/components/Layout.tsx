@@ -112,13 +112,13 @@ const Layout: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans relative">
-      {/* Background Orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-600/10 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-600/10 blur-[150px] pointer-events-none" />
+    <div className="flex h-screen bg-zinc-950 text-zinc-100 overflow-hidden font-sans relative">
+      {/* Ambient background halos (radial gradient, zero blur pass) */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[radial-gradient(circle,rgba(21,101,192,0.06),transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-[radial-gradient(circle,rgba(21,101,192,0.05),transparent_70%)] pointer-events-none" />
 
       {networkWarning && (
-        <div className="fixed top-0 left-0 right-0 z-50 bg-amber-600/90 text-white text-xs font-semibold px-4 py-2 flex items-center justify-center gap-2 backdrop-blur-md shadow-lg animate-pulse">
+        <div className="fixed top-0 left-0 right-0 z-50 bg-amber-600/95 text-white text-xs font-semibold px-4 py-2 flex items-center justify-center gap-2 shadow-lg">
           <WifiOff className="w-4 h-4" />
           <span>{networkWarning}</span>
         </div>

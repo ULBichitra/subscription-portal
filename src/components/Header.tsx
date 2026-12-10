@@ -18,6 +18,7 @@ import { logout, getPortalNotifications, type PortalNotification } from '../serv
 import { subscribeRealtime } from '../services/realtime';
 import ChangePasswordModal from './ChangePasswordModal';
 import PwaInstallPrompt from './PwaInstallPrompt';
+import { UnivLabsBrand } from './UnivLabsMark';
 
 interface HeaderProps {
   user: {
@@ -196,7 +197,7 @@ const Header: React.FC<HeaderProps> = ({ user, remainingSeconds: propRemainingSe
   };
 
   return (
-    <header className="h-16 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-xl flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30 gap-3 sm:gap-4">
+    <header className="h-16 border-b border-[#dbe7f5] bg-[#ffffff] flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30 gap-3 sm:gap-4">
       {/* Mobile Hamburger Drawer Trigger */}
       <button
         type="button"
@@ -213,8 +214,14 @@ const Header: React.FC<HeaderProps> = ({ user, remainingSeconds: propRemainingSe
         <Menu className="w-5 h-5" />
       </button>
 
+      {/* UnivLabs brand (univlabs.in header lockup) */}
+      <Link to="/dashboard" aria-label="UnivLabs home" className="flex-shrink-0 flex items-center">
+        <UnivLabsBrand />
+      </Link>
+      <span className="hidden sm:block h-6 w-px bg-[#dbe7f5] flex-shrink-0" aria-hidden="true" />
+
       {/* Search / Command Palette Trigger */}
-      <div className="flex-1 max-w-md">
+      <div className="flex-1 max-w-md mr-auto">
         <button
           type="button"
           onClick={() => {

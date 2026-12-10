@@ -213,7 +213,7 @@ const AuditTrail: React.FC = () => {
                     <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Payload Details</p>
                     <span className="text-[10px] text-green-500 font-mono">Immutable Record</span>
                   </div>
-                  <pre className="bg-[#0d1117] p-5 rounded-lg border border-white/10 text-sm text-green-400 font-mono overflow-x-auto shadow-inner leading-relaxed">
+                  <pre className="bg-zinc-900 p-5 rounded-lg border border-white/10 text-sm text-green-400 font-mono overflow-x-auto shadow-inner leading-relaxed">
                     {JSON.stringify(selectedEvent.payload || selectedEvent.details, null, 2)}
                   </pre>
                 </div>

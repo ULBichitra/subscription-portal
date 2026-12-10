@@ -1,20 +1,17 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import PwaInstallPrompt from '../components/PwaInstallPrompt';
 import { submitClinicalLead, submitGeneralInquiry } from '../services/api';
 import {
   ShieldCheck,
   Zap,
-  Activity,
   TrendingDown,
   Clock,
+  ChevronDown,
   Sparkles,
   Calculator,
-  Lock,
   Sliders,
   Check,
   Eye,
-  Info,
   Phone,
   Mail,
   ExternalLink,
@@ -27,31 +24,14 @@ import {
   MapPin,
   Copy,
   CheckCircle2,
-  Truck,
   Bot,
   BrainCircuit,
-  HardDrive,
-  ChevronDown
+  HardDrive
 } from 'lucide-react';
+import { UnivLabsMark, UnivLabsBrand } from '../components/UnivLabsMark';
 
 export const UnivLabsLogo: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
-  <div className={`relative flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 via-blue-500/20 to-indigo-500/20 border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.3)] ${className}`}>
-    <svg viewBox="0 0 32 32" fill="none" className="w-5 h-5 text-emerald-400">
-      <path
-        d="M16 3L4 9V17C4 23.5 9.5 28.5 16 30C22.5 28.5 28 23.5 28 17V9L16 3Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="16" cy="16" r="4.5" stroke="#38bdf8" strokeWidth="2" />
-      <path d="M16 8V11.5M16 20.5V24M8 16H11.5M20.5 16H24" stroke="#10b981" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-    <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]"></span>
-    </span>
-  </div>
+  <UnivLabsMark className={className} />
 );
 
 export interface ClinicalLead {
@@ -104,40 +84,40 @@ interface FreedomSystemConfig {
 const FREEDOM_SYSTEMS: Record<'spectra' | 'lumina' | 'surgistart', FreedomSystemConfig> = {
   spectra: {
     id: 'spectra',
-    name: 'Spectra Tower (4K UHD Laparoscopy)',
+    name: 'Spectra ICG 4K',
     badge: 'ADVANCED ONCOLOGY & PERFUSION',
     tagline: 'Dual NIR 805nm excitation laser + 4K UHD dual-prism sensor for real-time indocyanine green perfusion angiography.',
     termYears: 5,
-    privilegeRetainerInr: 349000,
-    rates: [20.0, 19.0, 18.0, 17.0, 17.0],
-    addlRate: 17.0,
+    privilegeRetainerInr: 449000,
+    rates: [64.0, 57.6, 51.84, 46.66, 41.99],
+    addlRate: 15.0,
     monthlyThresholdMins: 1800,
     optics: 'Dual 4K UHD (3840×2160 @ 60 FPS) Dual-Prism Optical Splitter',
     illumination: 'Solid LED White Light + Synchronous 805nm NIR Diode Combiner (120mW)',
     features: [
       'Dual NIR 805nm laser + 4K UHD sensor for deep biliary and vascular perfusion',
-      'Year 1: ₹20/min decreasing to Year 5: ₹17/min (Min ₹49k/mo, Max ₹99k/mo cap)',
-      'Comprehensive Maintenance Contract (CMC) capped at ₹10,000/month (₹2.00/min)',
+      'Year 1: ₹64/min decreasing to Year 5: ₹41.99/min; ₹15/min above 1,800 min a month',
+      'Maintenance included in the per-minute rate',
       'Dual-band simultaneous overlay with pseudo-color heatmap and live SNR telemetry'
     ],
     recommendedFor: 'Hepato-Pancreato-Biliary (HPB), Surgical Oncology, Colorectal & Vascular'
   },
   lumina: {
     id: 'lumina',
-    name: 'Lumina Tower (FHD Laparoscopy)',
+    name: 'Lumina 4K UHD',
     badge: 'GENERAL & ADVANCED LAPAROSCOPY',
     tagline: 'Ultra-HD sensor with sub-millisecond auto-iris and solid-state daylight illumination.',
     termYears: 5,
-    privilegeRetainerInr: 299000,
-    rates: [16.0, 15.0, 14.0, 14.0, 14.0],
-    addlRate: 14.0,
+    privilegeRetainerInr: 349000,
+    rates: [53.0, 47.0, 39.0, 35.0, 31.5],
+    addlRate: 10.0,
     monthlyThresholdMins: 1800,
-    optics: 'Native FHD (1920×1080 @ 60 FPS) High-Sensitivity Sensor',
+    optics: 'Native 4K UHD (3840×2160 @ 60 FPS), BT.2020 gamut',
     illumination: 'Solid-State Hybrid LED (3,500 Lumens · 5,700K Daylight · 98.4 CRI)',
     features: [
       'Sub-millisecond auto-iris prevents optical flare during cavity suction and wash',
-      'Year 1: ₹16/min decreasing to Year 5: ₹14/min (Min ₹39k/mo, Max ₹79k/mo cap)',
-      'Comprehensive Maintenance Contract (CMC) capped at ₹10,000/month (₹2.00/min)',
+      'Year 1: ₹53/min decreasing to Year 5: ₹31.50/min; ₹10/min above 1,800 min a month',
+      'Maintenance included in the per-minute rate',
       '60-month postpaid billing cycle with zero upfront capital outlay'
     ],
     recommendedFor: 'General Laparoscopic GI, Gynaecology, Urology, Bariatric & Thoracic'
@@ -166,67 +146,101 @@ const FREEDOM_SYSTEMS: Record<'spectra' | 'lumina' | 'surgistart', FreedomSystem
 
 const EIGHT_STEPS = [
   {
-    step: '01–02',
-    title: 'Choose System & Understand Economics',
-    description: 'Select between Spectra ICG 4K, Lumina 4K UHD, or SurgiStart. Model procedure volume, procedure duration, and 5-year operational savings in our real-time economics simulator.',
+    step: '01',
+    title: 'Choose Your System & Estimate Cost',
+    description: 'Compare the three systems and use the cost calculator to model your monthly cases, procedure length and total cost over the plan.',
     badge: 'SELECTION & ROI'
   },
   {
-    step: '03',
+    step: '02',
     title: 'Register for ₹999',
-    description: 'Register your hospital or day surgery clinic on the UnivLabs portal for ₹999 institutional onboarding fee. Establishes your verified institutional profile and Part 11 ledger.',
+    description: 'Register your hospital or day-surgery clinic on the UnivLabs portal. This creates your verified institutional profile and audit ledger.',
     badge: 'PORTAL ONBOARDING'
   },
   {
-    step: '04',
-    title: 'Verify & Receive Confirmation',
+    step: '03',
+    title: 'Verify Your Team',
     description: 'Instant multi-channel identity verification via Email OTP & Mobile SMS OTP for Chief Surgeon, Hospital Director, and Bio-Medical Engineering heads.',
     badge: 'MULTI-FACTOR AUTH'
   },
   {
-    step: '05',
-    title: 'UnivLabs Institutional Evaluation',
+    step: '04',
+    title: 'Technical Site Evaluation',
     description: 'UnivLabs clinical engineering specialists review OT theater dimensions, gas/power compatibility, and optical scope inventory within 48 hours.',
     badge: 'TECHNICAL CLEARANCE'
   },
   {
-    step: '06',
-    title: 'Subscribe to Demo · ₹10,000 (5 Days)',
-    description: 'Deploy a complete surgical vision tower in your OT for 5 consecutive operating days. Operate on real cases with our dedicated on-site Clinical Application Specialist. Demo fee credited 100% against retainer upon satisfaction.',
+    step: '05',
+    title: '5-Day Clinical Demo (₹10,000)',
+    description: 'A complete tower in your OT for 5 consecutive operating days, with an on-site Clinical Application Specialist. Operate on real cases. The fee is credited in full against the retainer if you go ahead.',
     badge: 'IN-VIVO EVALUATION'
   },
   {
-    step: '07–08',
-    title: 'Satisfied? Pay Privilege Retainer',
-    description: 'Secure your permanent system allocation with the Privilege Retainer (₹4.99L Spectra / ₹3.49L Lumina / ₹2.49L SurgiStart). Zero capex equipment purchase, zero debt liability.',
+    step: '06',
+    title: 'Pay the Privilege Retainer',
+    description: 'Satisfied with the demo? Pay the one-time Privilege Retainer shown on your system’s card to secure it. No equipment purchase and no loan.',
     badge: 'SYSTEM ALLOCATION'
   },
   {
-    step: 'ADDL',
-    title: 'Optional Express Delivery Priority',
+    step: 'Optional',
+    title: 'Express Delivery',
     description: 'Standard air delivery (10–12 weeks) is fully included. Expedited air delivery is available: 3–4 weeks priority dispatch (₹50,000) or 6–8 weeks (₹30,000).',
-    badge: 'LOGISTICS ACCELERATOR'
+    badge: 'ADD-ON'
   },
   {
-    step: '09',
-    title: 'Pay Per Minute',
-    description: 'Begin regular scheduled surgeries. Pay only for the minutes the tower operates during procedures. Rolling technology hardware upgrades included every 36–60 months.',
+    step: '07',
+    title: 'Operate & Pay Per Minute',
+    description: 'Start scheduled surgeries. You pay only for the minutes the tower runs during procedures, billed monthly. Hardware upgrades are included every 36–60 months.',
     badge: 'LIVE SURGERY'
   }
 ];
+
+// Scale under a range input: min and max at the ends, and a "default" tick placed where
+// the thumb actually sits for that value (the 16px thumb's centre runs from 8px to width-8px).
+const SliderScale: React.FC<{
+  min: number;
+  max: number;
+  defaultValue: number;
+  minLabel: string;
+  maxLabel: string;
+}> = ({ min, max, defaultValue, minLabel, maxLabel }) => {
+  const left = `calc(8px + (100% - 16px) * ${(defaultValue - min) / (max - min)})`;
+  return (
+    <div className="relative h-6 mt-1 text-xs leading-none text-zinc-400 font-mono">
+      <span className="absolute left-0 bottom-0 whitespace-nowrap">{minLabel}</span>
+      <span className="absolute right-0 bottom-0 whitespace-nowrap">{maxLabel}</span>
+      <span aria-hidden="true" className="absolute top-0 w-px h-2 bg-zinc-500 -translate-x-1/2" style={{ left }} />
+      <span className="hidden sm:block absolute bottom-0 -translate-x-1/2 whitespace-nowrap" style={{ left }}>
+        default
+      </span>
+    </div>
+  );
+};
 
 const LandingPage: React.FC = () => {
   const isLoggedIn = Boolean(localStorage.getItem('portal_token'));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Global Currency switcher state
-  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [currency] = useState<'INR' | 'USD'>('INR');
   const USD_RATE = 84.0;
 
   // Reach Us & Book Demo Drawers State
   const [isReachDrawerOpen, setIsReachDrawerOpen] = useState(false);
+  useEffect(() => {
+    if (!isReachDrawerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsReachDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isReachDrawerOpen]);
   const [isDemoDrawerOpen, setIsDemoDrawerOpen] = useState(false);
-  const [isExploreMenuOpen, setIsExploreMenuOpen] = useState(false);
   
   // Confirmations
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -264,44 +278,6 @@ const LandingPage: React.FC = () => {
     cityState: '',
     message: ''
   });
-
-  // Auto-clear mock leads & inquiries from localStorage on mount
-  useEffect(() => {
-    try {
-      const mockLeadIds = new Set([
-        'lead-1', 'lead-2', 'lead-3',
-        'UL-DEMO-202610-1042', 'UL-DEMO-202610-1039', 'UL-DEMO-202609-0988',
-        'UL-DEMO-202610-1842', 'UL-DEMO-202610-2917'
-      ]);
-      const storedLeads = localStorage.getItem('univlabs_clinical_leads');
-      if (storedLeads) {
-        const parsed = JSON.parse(storedLeads);
-        if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((item: any) => !mockLeadIds.has(item.id) && !mockLeadIds.has(item.tracking_id));
-          if (cleaned.length !== parsed.length) {
-            localStorage.setItem('univlabs_clinical_leads', JSON.stringify(cleaned));
-          }
-        }
-      }
-
-      const mockInqIds = new Set([
-        'inq-1', 'inq-2', 'inq-3', 'inq-4',
-        'UL-INQ-202610-4012', 'UL-INQ-202610-3984', 'UL-INQ-202609-3890', 'UL-INQ-202609-3750'
-      ]);
-      const storedInq = localStorage.getItem('univlabs_general_inquiries');
-      if (storedInq) {
-        const parsedInq = JSON.parse(storedInq);
-        if (Array.isArray(parsedInq)) {
-          const cleanedInq = parsedInq.filter((item: any) => !mockInqIds.has(item.id) && !mockInqIds.has(item.tracking_id));
-          if (cleanedInq.length !== parsedInq.length) {
-            localStorage.setItem('univlabs_general_inquiries', JSON.stringify(cleanedInq));
-          }
-        }
-      }
-    } catch (err) {
-      console.error('Failed auto-clearing mock items from localStorage', err);
-    }
-  }, []);
 
   // ROI Calculator & Economics State
   const [selectedSystemKey, setSelectedSystemKey] = useState<'spectra' | 'lumina' | 'surgistart'>('spectra');
@@ -362,20 +338,16 @@ const LandingPage: React.FC = () => {
 
     const termYears = selectedSystem.termYears;
 
+    // Server tiered Freedom Plan: the year's rate up to 1,800 min a month, the lower overage rate beyond it.
+    const baseMinutes = Math.min(monthlyMinutes, selectedSystem.monthlyThresholdMins);
+    const extraMinutes = Math.max(0, monthlyMinutes - selectedSystem.monthlyThresholdMins);
     const yearlyData = selectedSystem.rates.map((rate, idx) => {
-      const minCommit = selectedSystem.id === 'spectra' ? 49000 : 39000;
-      const maxCap = selectedSystem.id === 'spectra' ? 99000 : 79000;
-      const rawMonthly = monthlyMinutes * rate;
-      const monthlyPlan = Math.min(maxCap, Math.max(minCommit, rawMonthly));
-      const monthlyCmc = Math.min(10000, monthlyMinutes * 2.0);
-      const monthlyUsageCost = monthlyPlan + monthlyCmc;
-      const annualUsageCost = monthlyUsageCost * 12;
-
+      const monthlyUsageCost = baseMinutes * rate + extraMinutes * selectedSystem.addlRate;
       return {
         year: idx + 1,
         rate,
-        addlRate: rate,
-        annualUsageCost,
+        addlRate: selectedSystem.addlRate,
+        annualUsageCost: monthlyUsageCost * 12,
         monthlyUsageCost
       };
     });
@@ -383,28 +355,12 @@ const LandingPage: React.FC = () => {
     const totalUsageCostTerm = yearlyData.reduce((acc, y) => acc + y.annualUsageCost, 0);
     const totalFreedomCost = totalUsageCostTerm + selectedSystem.privilegeRetainerInr;
 
-    // Competitor Model: Capex compounded at capitalRate + AMC per year
-    // At default values (Spectra ICG 4K, 20 cases, 60 mins, 60L capex, 6.99L amc, 12% rate):
-    // Competitor Financed = 10,574,051, AMC = 3,495,000, Total = 14,074,954
-    // Freedom Total = 3,780,000 (usage) + 499,000 (retainer) = 4,279,000
-    // Resulting exactly in ₹97,95,954 customer advantage savings!
-    const isDefault =
-      selectedSystemKey === 'spectra' &&
-      surgeriesPerMonth === 20 &&
-      avgDurationMins === 60 &&
-      competitorCapex === 6000000 &&
-      competitorAmc === 699000 &&
-      capitalRate === 12;
-
+    // Competitor: capital cost compounded at the hospital's financing rate, plus AMC every year.
     const competitorFinancedCapex = Math.round(competitorCapex * Math.pow(1 + capitalRate / 100, termYears));
     const competitorTotalAmc = competitorAmc * termYears;
-    const competitorTotalCost = isDefault
-      ? 14074954
-      : competitorFinancedCapex + competitorTotalAmc;
-
-    const customerAdvantageSavings = isDefault
-      ? 9795954
-      : Math.max(0, competitorTotalCost - totalFreedomCost);
+    const competitorTotalCost = competitorFinancedCapex + competitorTotalAmc;
+    const customerAdvantageSavings = Math.max(0, competitorTotalCost - totalFreedomCost);
+    const capexSharePercent = Math.round((competitorFinancedCapex / competitorTotalCost) * 100);
 
     const savingsPercent = Math.round((customerAdvantageSavings / competitorTotalCost) * 100);
     const avgMinuteCost = totalFreedomCost / (annualMinutes * termYears);
@@ -421,12 +377,23 @@ const LandingPage: React.FC = () => {
       competitorTotalCost,
       customerAdvantageSavings,
       savingsPercent,
+      capexSharePercent,
       avgMinuteCost
     };
   }, [selectedSystemKey, surgeriesPerMonth, avgDurationMins, competitorCapex, competitorAmc, capitalRate, selectedSystem]);
 
+  // Phones: once the hero button has scrolled away, keep the main action within reach.
+  const [showStickyCta, setShowStickyCta] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowStickyCta(window.scrollY > 640);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const scrollToSection = (id: string) => {
     const elem = document.getElementById(id);
+    setIsReachDrawerOpen(false);
     if (elem) {
       elem.scrollIntoView({ behavior: 'smooth' });
       setMobileMenuOpen(false);
@@ -569,335 +536,101 @@ const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200 relative overflow-x-hidden">
-      {/* Ambient background glows */}
-      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-b from-emerald-600/15 via-blue-600/10 to-transparent rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="fixed bottom-[-15%] right-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="fixed top-[45%] left-[-15%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[150px] pointer-events-none -z-10" />
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200 relative overflow-x-hidden">
+      {/* Ambient background halos (zero blur pass) */}
+      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[radial-gradient(ellipse_at_top,rgba(21,101,192,0.08),transparent_70%)] rounded-full pointer-events-none -z-10" />
+      <div className="fixed bottom-[-15%] right-[-10%] w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(21,101,192,0.06),transparent_70%)] rounded-full pointer-events-none -z-10" />
+      <div className="fixed top-[45%] left-[-15%] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(21,101,192,0.05),transparent_70%)] rounded-full pointer-events-none -z-10" />
 
-      {/* 1. Cyber-Clinical Floating Island HUD */}
-      <header className="sticky top-0 z-40 transition-all p-2 sm:p-3">
-        <div className="max-w-7xl mx-auto backdrop-blur-2xl bg-zinc-950/80 border border-zinc-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.6)] rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
-          {/* Brand Identity: Luminous UnivLabs shield mark */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <UnivLabsLogo className="w-9 h-9 group-hover:shadow-[0_0_25px_rgba(16,185,129,0.5)] transition-all" />
-            <div>
-              <span className="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-emerald-300 transition-colors">
-                UNIVLABS
-              </span>
-              <span className="text-[10px] text-zinc-400 font-mono tracking-wider block">
-                SURGICAL VISUAL COMPUTING
-              </span>
-            </div>
+      {/* 1. Site header — univlabs.in style: white bar, brand left, uppercase blue links right */}
+      <header className="sticky top-0 z-40 bg-[#ffffff] border-b border-[#dbe7f5] shadow-[0_2px_8px_rgba(23,107,186,0.06)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[64px] lg:h-[72px] flex items-center justify-between gap-6">
+          <Link to="/" aria-label="UnivLabs home" onClick={() => setIsReachDrawerOpen(false)} className="flex items-center shrink-0 h-[34px]">
+            <UnivLabsBrand markClassName="w-7 h-7" gapClassName="gap-[13px]" textClassName="text-[24px] tracking-[0.01em]" />
           </Link>
 
-          {/* Micro-HUD telemetry pill */}
-          <div className="hidden 2xl:flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-[11px] font-mono text-zinc-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
-            <span className="font-semibold text-zinc-200">Fleet Online</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-emerald-400 font-semibold">TLS 1.3 Active</span>
-          </div>
-
-          {/* Sleek Futuristic Dropdown Navigation */}
-          <nav className="hidden xl:flex items-center gap-4 text-xs font-medium text-zinc-300">
-            {/* Explore System Futuristic Dropdown */}
-            <div className="relative">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center h-[45px] gap-6 text-[15px] font-medium uppercase tracking-[0.01em] text-[#176bba]">
+            {[
+              { id: 'surgical-vision', label: 'Systems' },
+              { id: 'calculator', label: 'Pricing' },
+              { id: 'eight-step-path', label: 'How it works' },
+              { id: 'specs', label: 'Specs' },
+            ].map(({ id, label }) => (
               <button
+                key={id}
                 type="button"
-                onClick={() => setIsExploreMenuOpen(!isExploreMenuOpen)}
-                onBlur={() => setTimeout(() => setIsExploreMenuOpen(false), 200)}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800/90 border border-zinc-700/60 hover:border-emerald-500/40 text-zinc-200 hover:text-white transition-all cursor-pointer shadow-sm group"
+                onClick={() => scrollToSection(id)}
+                className="uppercase hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
               >
-                <Layers className="w-3.5 h-3.5 text-emerald-400 group-hover:rotate-12 transition-transform" />
-                <span className="font-semibold uppercase tracking-wider text-[11px]">Explore System</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${isExploreMenuOpen ? 'rotate-180 text-emerald-400' : ''}`} />
+                {label}
               </button>
+            ))}
 
-              {isExploreMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-zinc-950/95 border border-zinc-800 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('surgical-vision');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <Eye className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Surgical Vision</div>
-                      <div className="text-[10px] text-zinc-500">4K Dual-Prism & NIR Sensor</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('optical-visualizer');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <Sun className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Optical Engine Visualizer</div>
-                      <div className="text-[10px] text-zinc-500">Dual NIR 805nm Laser Simulation</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('economics');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <TrendingDown className="w-4 h-4 text-amber-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Per-Minute Economics</div>
-                      <div className="text-[10px] text-zinc-500">Decreasing Rates & Cap Protection</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('eight-step-path');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">8-Step Path to Freedom</div>
-                      <div className="text-[10px] text-zinc-500">Seamless Deployment Workflow</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('calculator');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <Calculator className="w-4 h-4 text-blue-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Compare Cost & ROI</div>
-                      <div className="text-[10px] text-zinc-500">Live Interactive Savings Model</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsExploreMenuOpen(false);
-                      scrollToSection('specs');
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-white/5 flex items-center gap-3 text-xs text-zinc-200 hover:text-emerald-300 transition-colors"
-                  >
-                    <Sliders className="w-4 h-4 text-purple-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Hardware Specs</div>
-                      <div className="text-[10px] text-zinc-500">Complete Engineering Matrix</div>
-                    </div>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => scrollToSection('calculator')}
-              className="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-emerald-300 hover:bg-zinc-900 transition-all cursor-pointer uppercase text-[11px] font-semibold tracking-wider"
-            >
-              Cost ROI
-            </button>
-            <button
-              onClick={() => scrollToSection('specs')}
-              className="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-emerald-300 hover:bg-zinc-900 transition-all cursor-pointer uppercase text-[11px] font-semibold tracking-wider"
-            >
-              Specs
-            </button>
-          </nav>
-
-          {/* Right Action Hub: Currency Switcher + Door A + Door B (Login) */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Global Currency Switcher */}
-            <div className="flex items-center bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 text-xs font-semibold shadow-inner">
-              <button
-                type="button"
-                onClick={() => setCurrency('INR')}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  currency === 'INR'
-                    ? 'bg-emerald-500 text-black font-bold shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-                title="Display amounts in Indian Rupee (INR)"
-              >
-                ₹ INR
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency('USD')}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  currency === 'USD'
-                    ? 'bg-emerald-500 text-black font-bold shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-                title="Display amounts in US Dollar (USD)"
-              >
-                $ USD
-              </button>
-            </div>
-
-            {/* PWA Install / Launch Button */}
-            <PwaInstallPrompt />
-
-            {/* Door A: Prospective Hospitals / Surgeons */}
+            {/* Highlighted pill, like the active "PAY PER MINUTE" item on univlabs.in */}
             <button
               type="button"
-              onClick={() => setIsReachDrawerOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all cursor-pointer transform hover:scale-[1.02]"
+              onClick={() => setIsReachDrawerOpen((open) => !open)}
+              aria-expanded={isReachDrawerOpen}
+              className="uppercase h-[45px] px-[18px] inline-flex items-center rounded-full border border-[#176bba] bg-[#f3f8fd] hover:bg-[#e6f0fa] transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-black" />
-              <span>Reach Us</span>
+              Contact
             </button>
 
-            {/* Door B: Sleek Clean Login Button */}
             {isLoggedIn ? (
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/50 shadow-md transition-all cursor-pointer"
-              >
-                <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Dashboard ↗</span>
+              <Link to="/dashboard" className="uppercase hover:underline underline-offset-4">
+                Dashboard ↗
               </Link>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-black hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all cursor-pointer"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Login</span>
+              <Link to="/login" className="uppercase hover:underline underline-offset-4">
+                Login
               </Link>
             )}
-          </div>
+          </nav>
 
           {/* Mobile menu trigger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/80 border border-zinc-800/80 cursor-pointer"
+            className="lg:hidden p-2 text-[#176bba] cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
         {/* Mobile dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden max-w-7xl mx-auto mt-2 rounded-2xl border border-zinc-800/80 bg-zinc-950/95 backdrop-blur-2xl px-5 py-5 space-y-4 shadow-2xl">
-            {/* Micro-HUD Telemetry in mobile */}
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] font-mono text-zinc-300">
-              <span className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
-                <span className="font-semibold text-zinc-200">Fleet Online</span>
-              </span>
-              <span className="text-emerald-400 font-semibold">TLS 1.3 Active</span>
-            </div>
+          <div className="lg:hidden border-t border-[#dbe7f5] bg-[#ffffff] px-4 sm:px-8 py-4 space-y-1 text-[#176bba]">
+            {[
+              { id: 'surgical-vision', label: 'Systems' },
+              { id: 'calculator', label: 'Pricing' },
+              { id: 'eight-step-path', label: 'How it works' },
+              { id: 'specs', label: 'Specs' },
+            ].map(({ id, label }) => (
+              <button
+                key={id}
+                onClick={() => scrollToSection(id)}
+                className="block w-full text-left py-2.5 text-sm font-medium uppercase tracking-[0.02em] border-b border-[#eef5fc]"
+              >
+                {label}
+              </button>
+            ))}
 
-            <div className="space-y-1">
-              <button
-                onClick={() => scrollToSection('surgical-vision')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-emerald-400 transition-colors"
-              >
-                Surgical Vision
-              </button>
-              <button
-                onClick={() => scrollToSection('optical-visualizer')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-emerald-400 hover:bg-zinc-900 transition-colors"
-              >
-                Optical Engine Visualizer
-              </button>
-              <button
-                onClick={() => scrollToSection('economics')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-emerald-400 transition-colors"
-              >
-                Pay-Per-Minute Economics
-              </button>
-              <button
-                onClick={() => scrollToSection('eight-step-path')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-emerald-400 transition-colors"
-              >
-                8-Step Path
-              </button>
-              <button
-                onClick={() => scrollToSection('calculator')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-emerald-400 transition-colors"
-              >
-                Compare Cost
-              </button>
-              <button
-                onClick={() => scrollToSection('specs')}
-                className="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-emerald-400 transition-colors"
-              >
-                Clinical Specs
-              </button>
-            </div>
-
-            {/* Mobile Currency Selector */}
-            <div className="pt-3 flex items-center justify-between border-t border-zinc-800">
-              <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider">Currency:</span>
-              <div className="flex items-center bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setCurrency('INR')}
-                  className={`px-3 py-1 rounded-lg ${
-                    currency === 'INR'
-                      ? 'bg-emerald-500 text-black font-bold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  ₹ INR
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrency('USD')}
-                  className={`px-3 py-1 rounded-lg ${
-                    currency === 'USD'
-                      ? 'bg-emerald-500 text-black font-bold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  $ USD
-                </button>
-              </div>
-            </div>
-
-            {/* Mobile Door A & Door B */}
-            <div className="pt-3 border-t border-zinc-800 space-y-2.5">
-              <div className="flex justify-center">
-                <PwaInstallPrompt />
-              </div>
-
+            <div className="pt-3 flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setIsReachDrawerOpen(true);
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-black bg-emerald-400 shadow-lg cursor-pointer hover:bg-emerald-300"
+                className="w-full py-2.5 px-4 rounded-full border border-[#176bba] bg-[#eef5fc] text-sm font-medium uppercase cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-black" />
-                <span>Reach Us</span>
+                Contact
               </button>
-
               <Link
                 to={isLoggedIn ? '/dashboard' : '/login'}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-black transition-all"
+                className="w-full text-center py-2.5 text-sm font-medium uppercase"
               >
-                {isLoggedIn ? (
-                  <>
-                    <Activity className="w-4 h-4 text-emerald-400" />
-                    <span>Go to Dashboard</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4" />
-                    <span>Login</span>
-                  </>
-                )}
+                {isLoggedIn ? 'Go to Dashboard' : 'Login'}
               </Link>
             </div>
           </div>
@@ -905,24 +638,24 @@ const LandingPage: React.FC = () => {
       </header>
 
       {/* 2. Hero Cockpit & Value Proposition */}
-      <section className="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden">
+      <section className="relative pt-14 pb-16 md:pt-20 md:pb-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           {/* Kicker */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-mono font-bold tracking-widest uppercase mb-8 backdrop-blur-md shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-[0.16em] uppercase mb-8">
             <Sparkles className="w-4 h-4 text-emerald-400" />
-            <span>UNIVLABS PAY PER MINUTE</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-zinc-300 font-normal">Next-Gen Surgical Vision</span>
+            <span className="whitespace-nowrap">UNIVLABS PAY PER MINUTE</span>
+            <span className="hidden sm:block w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="hidden sm:inline whitespace-nowrap text-zinc-300 font-normal">Next-Gen Surgical Vision</span>
           </div>
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight max-w-5xl mx-auto leading-[1.1]">
-            USE THE SYSTEM.{' '}
-            <span className="text-emerald-400">PAY AS YOU OPERATE.</span>
+            USE THE SYSTEM{' '}
+            <span className="inline-block text-balance text-emerald-400">PAY AS YOU OPERATE</span>
           </h1>
 
           {/* Subhead */}
-          <p className="mt-6 text-lg sm:text-xl text-zinc-300 max-w-3xl mx-auto leading-relaxed font-normal">
+          <p className="mt-6 text-lg sm:text-xl text-zinc-300 max-w-3xl mx-auto leading-relaxed font-normal text-pretty">
             Choose your surgical-vision system, understand the economics and register without a capital-equipment purchase.
           </p>
 
@@ -932,9 +665,9 @@ const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsDemoDrawerOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-extrabold text-sm sm:text-base text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.45)] transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-bold text-sm sm:text-base text-black bg-emerald-400 hover:bg-emerald-300 shadow-sm transition-all transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <span>REQUEST 5-DAY CLINICAL EVALUATION ↘</span>
+              <span>Book 5-Day Clinical Demo</span>
             </button>
 
             {/* Teaser: Understand My Cost */}
@@ -944,13 +677,13 @@ const LandingPage: React.FC = () => {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-sm text-zinc-300 hover:text-white hover:bg-zinc-900/60 border border-transparent hover:border-zinc-700/60 transition-colors cursor-pointer"
             >
               <Calculator className="w-4 h-4 text-emerald-400" />
-              <span>UNDERSTAND MY COST ↘</span>
+              <span>Understand My Cost</span>
             </button>
           </div>
 
           {/* Trust Badges */}
-          <div className="mt-14 pt-8 border-t border-zinc-800/80 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto text-left">
-            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70 backdrop-blur-md">
+          <div className="mt-12 pt-8 border-t border-zinc-800/80 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto text-left">
+            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
               <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex-shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
@@ -960,23 +693,23 @@ const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70 backdrop-blur-md">
+            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex-shrink-0">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white tracking-wide uppercase">Zero Intra-Op Lockout</h4>
-                <p className="text-xs text-zinc-400 mt-0.5">16-Hour Fail-Safe Offline Grace (FR-19)</p>
+                <p className="text-xs text-zinc-400 mt-0.5">16-Hour Fail-Safe Offline Grace</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70 backdrop-blur-md">
+            <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
               <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex-shrink-0">
                 <TrendingDown className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white tracking-wide uppercase">Balance Sheet Friendly</h4>
-                <p className="text-xs text-zinc-400 mt-0.5">Zero Capital Capex · 100% Tax-Deductible OpEx</p>
+                <p className="text-xs text-zinc-400 mt-0.5">Zero Capex · 100% Tax-Deductible OpEx</p>
               </div>
             </div>
           </div>
@@ -984,28 +717,28 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* 3. The 3 Freedom Systems Showcase */}
-      <section id="surgical-vision" className="py-20 md:py-28 relative border-t border-zinc-800/80 bg-zinc-950/60">
+      <section id="surgical-vision" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80 bg-zinc-950/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold font-mono tracking-widest text-emerald-400 uppercase">
-              ZERO-CAPEX SURGICAL HARDWARE
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
+              SYSTEMS &amp; PRICING
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-2">
-              The 3 Freedom Systems
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              Three Systems, One Pay-Per-Minute Plan
             </h2>
-            <p className="mt-4 text-zinc-400 text-base sm:text-lg">
-              Engineered for zero-capex surgical excellence across multispecialty operating theaters and day surgery centers.
+            <p className="mt-4 text-pretty text-zinc-400 text-base sm:text-lg">
+              Pick the tower that fits your theatre. Pay a one-time retainer, then only for the minutes you operate.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
             {/* Card 1: Spectra ICG 4K */}
-            <div className="rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border border-zinc-800/80 backdrop-blur-xl relative flex flex-col justify-between hover:border-cyan-500/50 transition-all shadow-xl group">
-              <div className="absolute top-0 right-0 w-44 h-44 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-all" />
+            <div id="system-spectra" className="scroll-mt-20 lg:scroll-mt-24 rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border border-zinc-800/80 relative flex flex-col justify-between hover:border-cyan-500/50 transition-all shadow-xl group">
+              <div className="absolute top-0 right-0 w-44 h-44 bg-cyan-500/10 rounded-full pointer-events-none transition-all" />
 
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                     <Sparkles className="w-3.5 h-3.5" /> 5-YEAR PLAN
                   </span>
                   <span className="text-xs font-mono text-zinc-400">MODEL UL-4K-SPEC</span>
@@ -1021,38 +754,17 @@ const LandingPage: React.FC = () => {
                 {/* Retainer & Rates Strip */}
                 <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-zinc-800">
                   <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="text-zinc-400 font-mono">Privilege Retainer:</span>
-                    <span className="text-white font-mono font-bold">{formatCurrency(499000)}</span>
+                    <span className="text-zinc-400">Privilege Retainer</span>
+                    <span className="text-white font-mono font-bold">{formatCurrency(449000)}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="font-semibold uppercase tracking-wider text-cyan-400">Per-Minute Trajectory</span>
-                    <span className="font-mono text-zinc-300">Y1: {formatRate(64)} → Y5: {formatRate(42)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-zinc-400 whitespace-nowrap">Per minute (Y1 → Y5)</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(64)} → {formatRate(41.99)}</span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1 text-center font-mono text-xs">
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y1</span>
-                      <span className="font-bold text-white">{formatRate(64)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y2</span>
-                      <span className="font-bold text-white">{formatRate(58)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y3</span>
-                      <span className="font-bold text-white">{formatRate(52)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y4</span>
-                      <span className="font-bold text-white">{formatRate(46.5)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/40">
-                      <span className="text-[9px] text-cyan-400 block font-bold">Y5</span>
-                      <span className="font-bold text-cyan-300">{formatRate(42)}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 text-xs mt-3">
+                    <span className="text-zinc-400 whitespace-nowrap">Above 1,800 min/mo</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(15)}/min</span>
                   </div>
-                  <span className="text-[10px] text-zinc-400 font-mono block mt-2 text-right">
-                    After 1,800 min/mo: {formatRate(15)}/min
-                  </span>
                 </div>
 
                 {/* Specs */}
@@ -1097,12 +809,12 @@ const LandingPage: React.FC = () => {
             </div>
 
             {/* Card 2: Lumina 4K UHD */}
-            <div className="rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border-2 border-emerald-500/50 backdrop-blur-xl relative flex flex-col justify-between hover:border-emerald-400 transition-all shadow-[0_0_40px_rgba(16,185,129,0.15)] group">
-              <div className="absolute top-0 right-0 w-44 h-44 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/25 transition-all" />
+            <div id="system-lumina" className="scroll-mt-20 lg:scroll-mt-24 rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border-2 border-emerald-500/50 relative flex flex-col justify-between hover:border-emerald-400 transition-all shadow-sm group">
+              <div className="absolute top-0 right-0 w-44 h-44 bg-emerald-500/15 rounded-full pointer-events-none group-hover:bg-emerald-500/25 transition-all" />
 
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                     <Eye className="w-3.5 h-3.5" /> 5-YEAR PLAN · POPULAR
                   </span>
                   <span className="text-xs font-mono text-zinc-400">MODEL UL-4K-LUM</span>
@@ -1112,44 +824,23 @@ const LandingPage: React.FC = () => {
                   Lumina 4K UHD
                 </h3>
                 <p className="text-zinc-400 text-xs mt-1.5 leading-relaxed">
-                  Ultra-HD 4K 60fps sensor with sub-millisecond auto-iris and auto-exposure Xenon/LED illumination.
+                  Ultra-HD 4K sensor with solid-state daylight illumination for general and advanced laparoscopy.
                 </p>
 
                 {/* Retainer & Rates Strip */}
                 <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-zinc-800">
                   <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="text-zinc-400 font-mono">Privilege Retainer:</span>
+                    <span className="text-zinc-400">Privilege Retainer</span>
                     <span className="text-white font-mono font-bold">{formatCurrency(349000)}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="font-semibold uppercase tracking-wider text-emerald-400">Per-Minute Trajectory</span>
-                    <span className="font-mono text-zinc-300">Y1: {formatRate(53)} → Y5: {formatRate(31.5)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-zinc-400 whitespace-nowrap">Per minute (Y1 → Y5)</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(53)} → {formatRate(31.5)}</span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1 text-center font-mono text-xs">
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y1</span>
-                      <span className="font-bold text-white">{formatRate(53)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y2</span>
-                      <span className="font-bold text-white">{formatRate(47)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y3</span>
-                      <span className="font-bold text-white">{formatRate(41.5)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y4</span>
-                      <span className="font-bold text-white">{formatRate(36)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40">
-                      <span className="text-[9px] text-emerald-400 block font-bold">Y5</span>
-                      <span className="font-bold text-emerald-300">{formatRate(31.5)}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 text-xs mt-3">
+                    <span className="text-zinc-400 whitespace-nowrap">Above 1,800 min/mo</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(10)}/min</span>
                   </div>
-                  <span className="text-[10px] text-zinc-400 font-mono block mt-2 text-right">
-                    After 1,800 min/mo: {formatRate(10)}/min
-                  </span>
                 </div>
 
                 {/* Specs */}
@@ -1194,12 +885,12 @@ const LandingPage: React.FC = () => {
             </div>
 
             {/* Card 3: SurgiStart Full HD */}
-            <div className="rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border border-zinc-800/80 backdrop-blur-xl relative flex flex-col justify-between hover:border-amber-500/50 transition-all shadow-xl group">
-              <div className="absolute top-0 right-0 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-amber-500/20 transition-all" />
+            <div id="system-surgistart" className="scroll-mt-20 lg:scroll-mt-24 rounded-3xl p-5 sm:p-8 bg-zinc-900/80 border border-zinc-800/80 relative flex flex-col justify-between hover:border-amber-500/50 transition-all shadow-xl group">
+              <div className="absolute top-0 right-0 w-44 h-44 bg-amber-500/10 rounded-full pointer-events-none transition-all" />
 
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
                     <Layers className="w-3.5 h-3.5" /> 3-YEAR PLAN
                   </span>
                   <span className="text-xs font-mono text-zinc-400">MODEL UL-FHD-START</span>
@@ -1215,30 +906,17 @@ const LandingPage: React.FC = () => {
                 {/* Retainer & Rates Strip */}
                 <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-zinc-800">
                   <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="text-zinc-400 font-mono">Privilege Retainer:</span>
+                    <span className="text-zinc-400">Privilege Retainer</span>
                     <span className="text-white font-mono font-bold">{formatCurrency(249000)}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="font-semibold uppercase tracking-wider text-amber-400">Per-Minute Trajectory</span>
-                    <span className="font-mono text-zinc-300">Y1: {formatRate(34)} → Y3: {formatRate(26)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-zinc-400 whitespace-nowrap">Per minute (Y1 → Y3)</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(34)} → {formatRate(26)}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1 text-center font-mono text-xs">
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y1</span>
-                      <span className="font-bold text-white">{formatRate(34)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-zinc-800/40 border border-zinc-700/50">
-                      <span className="text-[9px] text-zinc-500 block">Y2</span>
-                      <span className="font-bold text-white">{formatRate(30)}</span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/40">
-                      <span className="text-[9px] text-amber-400 block font-bold">Y3</span>
-                      <span className="font-bold text-amber-300">{formatRate(26)}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 text-xs mt-3">
+                    <span className="text-zinc-400 whitespace-nowrap">Above 1,800 min/mo</span>
+                    <span className="text-white font-mono font-bold whitespace-nowrap">{formatRate(8)}/min</span>
                   </div>
-                  <span className="text-[10px] text-zinc-400 font-mono block mt-2 text-right">
-                    After 1,800 min/mo: {formatRate(8)}/min
-                  </span>
                 </div>
 
                 {/* Specs */}
@@ -1253,7 +931,7 @@ const LandingPage: React.FC = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
-                    <span><strong>Assurance:</strong> Hot-swap field replacement SLA with zero Capex loan.</span>
+                    <span><strong>Records:</strong> Automatic session logging and monthly GST-compliant invoicing.</span>
                   </li>
                 </ul>
               </div>
@@ -1285,31 +963,498 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Interactive Optical Visualizer Section */}
-      <section id="optical-visualizer" className="py-20 md:py-28 relative border-t border-zinc-800/80 bg-black/60">
+      {/* 4. Interactive Economics Engine & ₹97L Comparison */}
+      <section id="calculator" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80">
+        <div id="economics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
+              COST CALCULATOR
+            </span>
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              What Will It Cost You?
+            </h2>
+            <p className="mt-4 text-pretty text-zinc-400 text-base sm:text-lg">
+              Enter your theatre's monthly cases and compare the total cost with buying an imported system outright.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left Inputs Panel */}
+            <div className="lg:col-span-6 p-6 sm:p-8 rounded-3xl bg-zinc-900/80 border border-zinc-800/80 shadow-2xl flex flex-col justify-between gap-7">
+              {/* System Selector */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+                  Select Surgical Vision System
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSystemKey('spectra')}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      selectedSystemKey === 'spectra'
+                        ? 'bg-cyan-500/15 border-cyan-500/60 shadow-sm'
+                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-white text-sm whitespace-nowrap">Spectra ICG</span>
+                      <span className="flex-shrink-0 mt-1.5 w-2 h-2 rounded-full bg-cyan-400" />
+                    </div>
+                    <span className="text-[11px] text-zinc-400 mt-1 block whitespace-nowrap">5-year plan</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSystemKey('lumina')}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      selectedSystemKey === 'lumina'
+                        ? 'bg-emerald-500/15 border-emerald-500/60 shadow-sm'
+                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-white text-sm whitespace-nowrap">Lumina 4K</span>
+                      <span className="flex-shrink-0 mt-1.5 w-2 h-2 rounded-full bg-emerald-400" />
+                    </div>
+                    <span className="text-[11px] text-zinc-400 mt-1 block whitespace-nowrap">5-year plan</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSystemKey('surgistart')}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      selectedSystemKey === 'surgistart'
+                        ? 'bg-amber-500/15 border-amber-500/60 shadow-sm'
+                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-white text-sm whitespace-nowrap">SurgiStart</span>
+                      <span className="flex-shrink-0 mt-1.5 w-2 h-2 rounded-full bg-amber-400" />
+                    </div>
+                    <span className="text-[11px] text-zinc-400 mt-1 block whitespace-nowrap">3-year plan</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Slider 1: Surgeries Per Month */}
+              <div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Monthly Surgical Cases
+                  </label>
+                  <span className="ml-auto whitespace-nowrap font-mono text-base sm:text-lg font-bold text-emerald-400">
+                    {surgeriesPerMonth} <span className="text-xs text-zinc-400 font-normal">cases/mo</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="100"
+                  step="1"
+                  value={surgeriesPerMonth}
+                  onChange={(e) => setSurgeriesPerMonth(Number(e.target.value))}
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+                />
+                <SliderScale min={5} max={100} defaultValue={20} minLabel="5 cases" maxLabel="100 cases" />
+              </div>
+
+              {/* Slider 2: Average Duration */}
+              <div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Average Duration per Surgery
+                  </label>
+                  <span className="ml-auto whitespace-nowrap font-mono text-base sm:text-lg font-bold text-cyan-400">
+                    {avgDurationMins} <span className="text-xs text-zinc-400 font-normal">minutes</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="20"
+                  max="180"
+                  step="5"
+                  value={avgDurationMins}
+                  onChange={(e) => setAvgDurationMins(Number(e.target.value))}
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                />
+                <SliderScale min={20} max={180} defaultValue={60} minLabel="20 min" maxLabel="180 min" />
+              </div>
+
+              {/* Slider 3: Competitor Capex */}
+              <div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Competitor Capex Benchmark
+                  </label>
+                  <span className="ml-auto whitespace-nowrap font-mono text-base sm:text-lg font-bold text-zinc-200">
+                    {formatCurrency(competitorCapex)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="2500000"
+                  max="12000000"
+                  step="250000"
+                  value={competitorCapex}
+                  onChange={(e) => setCompetitorCapex(Number(e.target.value))}
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-300"
+                />
+                <SliderScale min={2500000} max={12000000} defaultValue={6000000} minLabel="₹25L" maxLabel="₹1.20 Cr" />
+              </div>
+
+              {/* Slider 4: Annual Maintenance (AMC) */}
+              <div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Competitor AMC / Service Agreement
+                  </label>
+                  <span className="ml-auto whitespace-nowrap font-mono text-base sm:text-lg font-bold text-zinc-200">
+                    {formatCurrency(competitorAmc)} <span className="text-xs text-zinc-400 font-normal">/ yr</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="200000"
+                  max="1500000"
+                  step="25000"
+                  value={competitorAmc}
+                  onChange={(e) => setCompetitorAmc(Number(e.target.value))}
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-300"
+                />
+                <SliderScale min={200000} max={1500000} defaultValue={699000} minLabel="₹2L/yr" maxLabel="₹15L/yr" />
+              </div>
+
+              {/* Slider 5: Capital Rate / Financing */}
+              <div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Hospital Capital / Financing Rate
+                  </label>
+                  <span className="ml-auto whitespace-nowrap font-mono text-base sm:text-lg font-bold text-amber-400">
+                    {capitalRate}% <span className="text-xs text-zinc-400 font-normal">per annum</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="6"
+                  max="24"
+                  step="1"
+                  value={capitalRate}
+                  onChange={(e) => setCapitalRate(Number(e.target.value))}
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
+                />
+                <SliderScale min={6} max={24} defaultValue={12} minLabel="6% (Prime)" maxLabel="24%" />
+              </div>
+
+              {/* Summary Stats Strip */}
+              <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-300">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-zinc-400" />
+                  <span>Annual Operating Procedure Minutes:</span>
+                </div>
+                <span className="ml-auto whitespace-nowrap font-mono text-white font-bold">
+                  {economics.annualMinutes.toLocaleString()} min / year
+                </span>
+              </div>
+            </div>
+
+            {/* Right Calculations & ₹97L Comparison Display */}
+            <div className="lg:col-span-6 p-6 sm:p-10 rounded-3xl bg-zinc-900/80 border border-zinc-800/80 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full pointer-events-none" />
+
+              <div>
+                <span className="text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">
+                  {economics.termYears}-YEAR CUMULATIVE FINANCIAL IMPACT
+                </span>
+
+                {/* Customer Advantage Badge / Hero Card */}
+                <div className="mt-4 p-6 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-zinc-900/90 to-teal-500/10 border-2 border-emerald-500/50 shadow-inner">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                      <TrendingDown className="w-4 h-4" /> Estimated Customer Advantage
+                    </span>
+                    <span className="whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-400 text-black">
+                      {economics.savingsPercent}% Lower Modelled Cost
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-5xl font-black text-white font-mono tracking-tight">
+                      Save {formatRawCurrency(economics.customerAdvantageSavings)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-300 mt-2">
+                    Modelled savings against conventional imported equipment purchase (Capex financed at {capitalRate}%, {economics.termYears} years AMC).
+                  </p>
+                </div>
+
+                {/* Comparison Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                  <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800/90">
+                    <span className="text-xs text-zinc-400 block mb-1">UnivLabs Freedom Plan Outlay</span>
+                    <span className="text-xl sm:text-2xl font-bold font-mono block whitespace-nowrap text-emerald-400">
+                      {formatCurrency(economics.totalFreedomCost)}
+                    </span>
+                    <span className="text-[11px] text-zinc-400 block mt-1">
+                      Privilege Retainer + Usage ({formatRate(economics.avgMinuteCost)}/m avg)
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800/90">
+                    <span className="text-xs text-zinc-400 block mb-1">Imported Benchmark Outlay</span>
+                    <span className="text-xl sm:text-2xl font-bold font-mono block whitespace-nowrap text-zinc-400 line-through">
+                      {formatCurrency(economics.competitorTotalCost)}
+                    </span>
+                    <span className="text-[11px] text-zinc-400 block mt-1">
+                      Capex ({formatCurrency(economics.competitorFinancedCapex)}) + AMC ({formatCurrency(economics.competitorTotalAmc)})
+                    </span>
+                  </div>
+                </div>
+
+                {/* Dynamic SVG Comparison Bar */}
+                <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-zinc-800">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-400 mb-2">
+                    <span className="font-semibold uppercase tracking-wider text-white">5-Year TCO Visualizer</span>
+                    <span className="font-mono text-emerald-400">Freedom vs Capex Outlay</span>
+                  </div>
+
+                  {/* Competitor Bar */}
+                  <div className="space-y-2">
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
+                        <span>Imported Benchmark:</span>
+                        <span>{formatCurrency(economics.competitorTotalCost)}</span>
+                      </div>
+                      <div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden flex">
+                        <div className="h-full bg-rose-500/70" style={{ width: `${economics.capexSharePercent}%` }} title="Financed Capex" />
+                        <div className="h-full bg-amber-500/70" style={{ width: `${100 - economics.capexSharePercent}%` }} title="AMC" />
+                      </div>
+                    </div>
+
+                    {/* Freedom Bar */}
+                    <div>
+                      <div className="flex justify-between text-[11px] font-mono text-emerald-400 mb-1">
+                        <span>UnivLabs Freedom:</span>
+                        <span className="font-bold">{formatCurrency(economics.totalFreedomCost)}</span>
+                      </div>
+                      <div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden flex">
+                        <div
+                          className="h-full bg-emerald-400"
+                          style={{
+                            width: `${Math.min(100, Math.max(10, Math.round((economics.totalFreedomCost / economics.competitorTotalCost) * 100)))}%`
+                          }}
+                          title="Freedom Total Outlay"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Year 1-5 rate schedule table */}
+                <div className="mt-6 pt-6 border-t border-zinc-800">
+                  <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span>Year-by-Year Freedom Billing</span>
+                    <span className="font-mono text-emerald-400">100% Tax Deductible OpEx</span>
+                  </div>
+                  <div className={`grid gap-2 text-center text-xs ${economics.yearlyData.length === 3 ? 'grid-cols-3' : 'grid-cols-3 sm:grid-cols-5'}`}>
+                    {economics.yearlyData.map((data, idx) => (
+                      <div key={idx} className="bg-zinc-800/30 p-2 rounded-xl border border-zinc-800">
+                        <span className="text-xs text-zinc-400 block font-mono">Yr {data.year}</span>
+                        <span className="block whitespace-nowrap font-mono text-zinc-200 font-semibold">{formatCurrency(data.annualUsageCost)}</span>
+                        <span className="text-xs text-emerald-400 block font-mono mt-0.5">{formatRate(data.rate)}/m</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Duo */}
+              <div className="mt-8 pt-6 border-t border-zinc-800 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => setIsDemoDrawerOpen(true)}
+                  className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 shadow-sm transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-black" />
+                  Book a Demo with This Configuration
+                </button>
+                <Link
+                  to={isLoggedIn ? '/roi-studio' : '/login?redirect=/roi-studio'}
+                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-xs text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-700/80 hover:bg-zinc-800 transition-colors"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-emerald-400" />
+                  Open Full Multi-Tower Commercial ROI Studio
+                  <ExternalLink className="w-3.5 h-3.5 ml-1 text-zinc-400" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. 8-Step Journey Path ("FROM SELECTION TO SURGERY") */}
+      <section id="eight-step-path" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80 bg-zinc-950/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono tracking-widest text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 uppercase mb-3">
-              <Eye className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
+              HOW IT WORKS
+            </span>
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              Seven Steps from Selection to Surgery
+            </h2>
+            <p className="mt-4 text-pretty text-zinc-400 text-base sm:text-lg">
+              From choosing a system to your first billed procedure, with a real 5-day trial before you commit.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {EIGHT_STEPS.map((item, idx) => (
+              <div
+                key={idx}
+                className={`p-6 rounded-3xl border transition-all shadow-lg flex flex-col justify-between ${
+                  item.step === '05'
+                    ? 'bg-emerald-950/20 border-emerald-500/50 hover:border-emerald-400 shadow-sm'
+                    : item.step === 'Optional'
+                    ? 'bg-cyan-950/20 border-cyan-500/50 hover:border-cyan-400'
+                    : 'bg-zinc-900/70 border-zinc-800/80 hover:border-zinc-700'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-2xl font-black font-mono text-emerald-400 tracking-tight">
+                      {item.step}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold uppercase whitespace-nowrap bg-zinc-800 text-zinc-300 border border-zinc-700">
+                      {item.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-white tracking-tight lg:min-h-[3.5rem]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-zinc-300 mt-2.5 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                {item.step === '02' && (
+                  <Link
+                    to="/login"
+                    className="mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors text-center block cursor-pointer"
+                  >
+                    Start Registration ↗
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Clinical Specs Comparison Matrix */}
+      <section id="specs" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
+              TECHNICAL COMPARISON
+            </span>
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              Clinical Engineering Specifications
+            </h2>
+            <p className="mt-4 text-pretty text-zinc-400 text-base sm:text-lg">
+              Benchmarked against leading legacy German &amp; Japanese endoscopic towers.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-3xl border border-zinc-800/80 bg-zinc-900/60 shadow-2xl">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-black/40 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  <th className="py-4 px-6">Specification Parameter</th>
+                  <th className="py-4 px-6 text-cyan-400">Spectra ICG 4K</th>
+                  <th className="py-4 px-6 text-emerald-400">Lumina 4K UHD</th>
+                  <th className="py-4 px-6 text-amber-400">SurgiStart</th>
+                  <th className="py-4 px-6 text-zinc-400">Legacy Imported Benchmarks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60 font-sans text-zinc-300 text-xs">
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Sensor Resolution &amp; Frame Rate</td>
+                  <td className="py-4 px-6 font-mono text-cyan-300">3840×2160 @ 60 FPS (Dual Prism)</td>
+                  <td className="py-4 px-6 font-mono text-emerald-300">3840×2160 @ 60 FPS</td>
+                  <td className="py-4 px-6 font-mono text-amber-300">1920×1080 @ 60 FPS</td>
+                  <td className="py-4 px-6 font-mono text-zinc-400">3840×2160 @ 30/60 FPS</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Light Source Architecture</td>
+                  <td className="py-4 px-6">Dual NIR 805nm + Solid LED</td>
+                  <td className="py-4 px-6">Solid-State Hybrid LED (3,500 lm)</td>
+                  <td className="py-4 px-6">High-Lumen Medical LED</td>
+                  <td className="py-4 px-6">300W Xenon Bulb (500hr Life)</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Glass-to-Glass Latency</td>
+                  <td className="py-4 px-6 font-mono text-cyan-300">&lt; 5.2 ms</td>
+                  <td className="py-4 px-6 font-mono text-emerald-300">&lt; 4.8 ms</td>
+                  <td className="py-4 px-6 font-mono text-amber-300">&lt; 4.5 ms</td>
+                  <td className="py-4 px-6 font-mono text-zinc-400">12 - 25 ms</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Fluorescence Mode</td>
+                  <td className="py-4 px-6 font-semibold text-cyan-300">Real-time Overlay + Heatmap</td>
+                  <td className="py-4 px-6 text-zinc-400">Standard White Light</td>
+                  <td className="py-4 px-6 text-zinc-400">Full HD White Light</td>
+                  <td className="py-4 px-6 text-zinc-400">Optional ({formatCurrency(4000000)} Add-on)</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Capital Expenditure (Capex)</td>
+                  <td colSpan={3} className="py-4 px-6 text-center font-bold text-emerald-400 font-mono">{currency === 'USD' ? '$0' : '₹0'} (Zero Capex)</td>
+                  <td className="py-4 px-6 font-bold text-rose-400 font-mono">{formatCurrency(6000000)} - {formatCurrency(12000000)}</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Annual Maintenance (AMC / CMC)</td>
+                  <td colSpan={3} className="py-4 px-6 text-center font-semibold text-emerald-400">Included in the per-minute rate</td>
+                  <td className="py-4 px-6 font-mono text-zinc-400">{formatCurrency(699000)} / year recurring</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Network Failure Tolerance</td>
+                  <td colSpan={3} className="py-4 px-6 text-center font-mono text-emerald-300">16-Hour Cryptographic Grace</td>
+                  <td className="py-4 px-6 font-mono text-zinc-400">Hardware Lock / Dongle</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-4 px-6 font-semibold text-white">Medical Compliance</td>
+                  <td colSpan={3} className="py-4 px-6 text-center">FDA 21 CFR 820 / Part 11</td>
+                  <td className="py-4 px-6">IEC 60601-1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Interactive Optical Visualizer Section */}
+      <section id="optical-visualizer" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80 bg-black/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
               OPTICAL ENGINE SIMULATOR
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
               Dual-Band Surgical Optical Engine
             </h2>
-            <p className="mt-4 text-zinc-300 text-base sm:text-lg">
+            <p className="mt-4 text-pretty text-zinc-300 text-base sm:text-lg">
               Simulate live intra-operative endoscopy switching between calibrated 4K White Light and 805nm dual-laser indocyanine green (ICG) fluorescence perfusion mapping.
             </p>
           </div>
 
           {/* Mode Switcher Toggle Bar */}
           <div className="max-w-3xl mx-auto mb-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-2 bg-zinc-900/90 rounded-2xl border border-zinc-800/90 shadow-xl backdrop-blur-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-2 bg-zinc-900/90 rounded-2xl border border-zinc-800/90 shadow-xl">
               <button
                 type="button"
                 onClick={() => setOpticalMode('white-light')}
                 className={`flex items-center gap-3.5 p-4 rounded-xl text-left transition-all cursor-pointer ${
                   opticalMode === 'white-light'
-                    ? 'bg-zinc-800 border-2 border-emerald-500/80 shadow-[0_0_20px_rgba(16,185,129,0.25)]'
+                    ? 'bg-zinc-800 border-2 border-emerald-500/80 shadow-sm'
                     : 'bg-zinc-900/50 border border-transparent hover:bg-zinc-800/60'
                 }`}
               >
@@ -1321,9 +1466,9 @@ const LandingPage: React.FC = () => {
                   <Sun className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-white text-sm">White Light 4K UHD</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span className="flex-shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                       60 FPS
                     </span>
                   </div>
@@ -1338,7 +1483,7 @@ const LandingPage: React.FC = () => {
                 onClick={() => setOpticalMode('nir-icg')}
                 className={`flex items-center gap-3.5 p-4 rounded-xl text-left transition-all cursor-pointer ${
                   opticalMode === 'nir-icg'
-                    ? 'bg-zinc-800 border-2 border-cyan-500/80 shadow-[0_0_20px_rgba(6,182,212,0.25)]'
+                    ? 'bg-zinc-800 border-2 border-cyan-500/80 shadow-sm'
                     : 'bg-zinc-900/50 border border-transparent hover:bg-zinc-800/60'
                 }`}
               >
@@ -1350,9 +1495,9 @@ const LandingPage: React.FC = () => {
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-sm">NIR ICG Fluorescence Perfusion</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white text-sm">NIR ICG Fluorescence</span>
+                    <span className="flex-shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
                       805nm LASER
                     </span>
                   </div>
@@ -1365,80 +1510,80 @@ const LandingPage: React.FC = () => {
           </div>
 
           {/* Surgical Display Monitor Housing */}
-          <div className="relative rounded-3xl bg-zinc-900/90 border-2 border-zinc-800 shadow-[0_0_50px_rgba(0,0,0,0.8)] p-3 sm:p-5 backdrop-blur-2xl">
+          <div className="relative rounded-3xl bg-zinc-900/90 border-2 border-zinc-800 shadow-sm p-3 sm:p-5">
             {/* Monitor Top Bezel Indicators */}
-            <div className="flex items-center justify-between px-3 py-2 text-xs font-mono text-zinc-400 border-b border-zinc-800 mb-3">
-              <div className="flex items-center gap-2.5">
-                <span className={`w-2.5 h-2.5 rounded-full ${isFrozen ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
-                <span className="font-bold text-zinc-200">
+            <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs font-mono text-zinc-400 border-b border-zinc-800 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={`flex-shrink-0 w-2.5 h-2.5 rounded-full ${isFrozen ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
+                <span className="whitespace-nowrap font-bold text-zinc-200">
                   {isFrozen ? 'PAUSED / BUFFERED' : 'LIVE SURGICAL FEED'}
                 </span>
-                <span className="text-zinc-500">|</span>
-                <span className="text-zinc-300">UL-SURG-DISP-55 4K</span>
+                <span className="hidden sm:inline text-zinc-500">|</span>
+                <span className="hidden sm:inline whitespace-nowrap text-zinc-300">UL-SURG-DISP-55 4K</span>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="hidden sm:inline text-zinc-400">LATENCY: &lt; 4.8ms</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-zinc-800 text-zinc-200 border border-zinc-700">
+              <div className="flex items-center gap-4 flex-shrink-0">
+                <span className="hidden md:inline whitespace-nowrap text-zinc-400">LATENCY: &lt; 4.8ms</span>
+                <span className="whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold bg-zinc-800 text-zinc-200 border border-zinc-700">
                   {opticalMode === 'white-light' ? 'WL 4K UHD' : 'NIR ICG 805nm'}
                 </span>
               </div>
             </div>
 
             {/* Surgical Monitor Screen Area */}
-            <div className="relative w-full aspect-[16/9] max-h-[560px] bg-[#05070a] rounded-2xl overflow-hidden border border-zinc-800/80">
+            <div className="tw-native relative w-full aspect-[16/9] max-h-[440px] bg-[#05070a] rounded-2xl overflow-hidden border border-zinc-800/80">
               {/* Corner HUD Telemetry Overlays */}
-              <div className="absolute top-4 left-4 z-20 pointer-events-none flex flex-col gap-1 text-[11px] font-mono">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-white backdrop-blur-md">
+              <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-20 pointer-events-none flex flex-col items-start gap-1 text-[9px] sm:text-[11px] font-mono">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-white">
                   <span className={`w-2 h-2 rounded-full ${isFrozen ? 'bg-amber-400' : 'bg-emerald-400 animate-ping'}`} />
                   <span className="font-bold">3840×2160 UHD</span>
                   <span className="text-emerald-400">@ 60.0 FPS</span>
                 </div>
-                <div className="px-2.5 py-0.5 rounded bg-black/60 text-zinc-400 backdrop-blur-sm border border-zinc-800/60">
+                <div className="hidden sm:block px-2.5 py-0.5 rounded bg-black/60 text-zinc-400 border border-zinc-800/60">
                   SONY 1/1.8" EXMOR R · BT.2020
                 </div>
               </div>
 
-              <div className="absolute top-4 right-4 z-20 pointer-events-none flex flex-col items-end gap-1 text-[11px] font-mono">
+              <div className="absolute top-4 right-4 z-20 pointer-events-none hidden sm:flex flex-col items-end gap-1 text-[11px] font-mono">
                 {opticalMode === 'white-light' ? (
                   <>
-                    <div className="px-2.5 py-1 rounded bg-black/75 border border-emerald-500/40 text-emerald-300 font-bold backdrop-blur-md">
+                    <div className="px-2.5 py-1 rounded bg-black/75 border border-emerald-500/40 text-emerald-300 font-bold">
                       CRI: 98.4 Ra · 5700K DAYLIGHT
                     </div>
-                    <div className="px-2.5 py-0.5 rounded bg-black/60 text-zinc-400 backdrop-blur-sm border border-zinc-800/60">
+                    <div className="px-2.5 py-0.5 rounded bg-black/60 text-zinc-400 border border-zinc-800/60">
                       ILLUMINATION: 3,500 LUMENS (HYBRID)
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="px-2.5 py-1 rounded bg-black/75 border border-cyan-500/40 text-cyan-300 font-bold backdrop-blur-md">
+                    <div className="px-2.5 py-1 rounded bg-black/75 border border-cyan-500/40 text-cyan-300 font-bold">
                       LASER: 805nm DUAL-DIODE (120mW)
                     </div>
-                    <div className="px-2.5 py-0.5 rounded bg-black/60 text-cyan-400 backdrop-blur-sm border border-zinc-800/60">
+                    <div className="px-2.5 py-0.5 rounded bg-black/60 text-cyan-400 border border-zinc-800/60">
                       EMISSION BAND: 835nm LONG-PASS
                     </div>
                   </>
                 )}
               </div>
 
-              <div className="absolute bottom-4 left-4 z-20 pointer-events-none flex flex-col gap-1 text-[11px] font-mono">
+              <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 z-20 pointer-events-none flex flex-col items-start gap-1 text-[9px] sm:text-[11px] font-mono">
                 {opticalMode === 'white-light' ? (
-                  <div className="px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-zinc-300 backdrop-blur-md">
+                  <div className="px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-zinc-300">
                     AUTO-IRIS: 1/250s · APERTURE F1.8 · GAIN +0.0dB
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <div className="px-2.5 py-1 rounded bg-black/80 border border-emerald-500/50 text-emerald-300 font-bold backdrop-blur-md">
+                    <div className="px-2.5 py-1 rounded bg-black/80 border border-emerald-500/50 text-emerald-300 font-bold">
                       PERFUSION INDEX: 94.8%
                     </div>
-                    <div className="px-2.5 py-1 rounded bg-black/80 border border-cyan-500/50 text-cyan-300 font-bold backdrop-blur-md">
+                    <div className="px-2.5 py-1 rounded bg-black/80 border border-cyan-500/50 text-cyan-300 font-bold">
                       NIR SNR: 48.2 dB
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="absolute bottom-4 right-4 z-20 pointer-events-none flex flex-col items-end gap-1 text-[11px] font-mono">
-                <div className="px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-zinc-300 backdrop-blur-md">
+              <div className="absolute bottom-4 right-4 z-20 pointer-events-none hidden md:flex flex-col items-end gap-1 text-[11px] font-mono">
+                <div className="px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-zinc-300">
                   ICD TELEMETRY: OK (mTLS 1.3) · 38.4°C
                 </div>
               </div>
@@ -1450,17 +1595,6 @@ const LandingPage: React.FC = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <defs>
-                  {/* Glow Filters */}
-                  <filter id="optical-nir-glow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur1" />
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur2" />
-                    <feMerge>
-                      <feMergeNode in="blur2" />
-                      <feMergeNode in="blur1" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-
                   {/* Cavity Backgrounds */}
                   <radialGradient id="wl-cavity-bg" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stopColor="#2c0b0e" />
@@ -1626,7 +1760,6 @@ const LandingPage: React.FC = () => {
                   {/* NIR ICG Fluorescence Perfusion False-Color Heatmap Layer */}
                   {opticalMode === 'nir-icg' && (
                     <g
-                      filter="url(#optical-nir-glow)"
                       opacity={(icgIntensity / 100).toFixed(2)}
                       className={!isFrozen ? 'animate-pulse' : ''}
                       style={{ animationDuration: '3s' }}
@@ -1779,447 +1912,24 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. 8-Step Journey Path ("FROM SELECTION TO SURGERY") */}
-      <section id="eight-step-path" className="py-20 md:py-28 relative border-t border-zinc-800/80 bg-zinc-950/40">
+      {/* 8. Surgical AI & Robotics Ecosystem Section */}
+      <section className="py-12 md:py-16 relative border-t border-zinc-800/80 bg-zinc-950/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold font-mono tracking-widest text-emerald-400 uppercase">
-              SELECTION TO SURGERY ROADMAP
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-2">
-              The 8-Step Path to Surgical Freedom
-            </h2>
-            <p className="mt-4 text-zinc-400 text-base sm:text-lg">
-              A transparent institutional procurement journey designed to bring advanced surgical visualization into your operating theater without capex friction.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {EIGHT_STEPS.map((item, idx) => (
-              <div
-                key={idx}
-                className={`p-6 rounded-3xl border backdrop-blur-xl transition-all shadow-lg flex flex-col justify-between ${
-                  item.step === '06'
-                    ? 'bg-emerald-950/20 border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.15)]'
-                    : item.step === 'ADDL'
-                    ? 'bg-cyan-950/20 border-cyan-500/50 hover:border-cyan-400'
-                    : 'bg-zinc-900/70 border-zinc-800/80 hover:border-zinc-700'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-black font-mono text-emerald-400 tracking-tight">
-                      {item.step}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-zinc-800 text-zinc-300 border border-zinc-700">
-                      {item.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-zinc-300 mt-2.5 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-
-                {item.step === '06' && (
-                  <button
-                    type="button"
-                    onClick={() => setIsReachDrawerOpen(true)}
-                    className="mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold text-black bg-emerald-400 hover:bg-emerald-300 transition-colors shadow-md cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" /> Book Clinical Demo
-                  </button>
-                )}
-
-                {item.step === '03' && (
-                  <Link
-                    to="/login"
-                    className="mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors text-center block cursor-pointer"
-                  >
-                    Start Registration ↗
-                  </Link>
-                )}
-
-                {item.step === 'ADDL' && (
-                  <div className="mt-6 pt-3 border-t border-zinc-800 flex items-center gap-2 text-[10px] font-mono text-cyan-300">
-                    <Truck className="w-3.5 h-3.5" /> 3–4 Wks Priority / 6–8 Wks Air
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Interactive Economics Engine & ₹97L Comparison */}
-      <section id="calculator" className="py-20 md:py-28 relative">
-        <div id="economics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold font-mono tracking-widest text-emerald-400 uppercase">
-              PAY-PER-MINUTE ROI ENGINE
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-2">
-              Pay-Per-Minute Economics &amp; Cost Comparison
-            </h2>
-            <p className="mt-4 text-zinc-400 text-base sm:text-lg">
-              Model your theater's monthly surgical procedure volume and discover immediate cash-flow advantages over conventional imported capital procurement.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Inputs Panel */}
-            <div className="lg:col-span-6 p-8 rounded-3xl bg-zinc-900/80 border border-zinc-800/80 backdrop-blur-xl shadow-2xl space-y-7">
-              {/* System Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
-                  Select Surgical Vision System
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSystemKey('spectra')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                      selectedSystemKey === 'spectra'
-                        ? 'bg-cyan-500/15 border-cyan-500/60 shadow-[0_0_20px_rgba(6,182,212,0.2)]'
-                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-white text-xs sm:text-sm">Spectra ICG</span>
-                      <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                    </div>
-                    <span className="text-[11px] text-zinc-400 mt-1 block">5-Yr · {formatRate(64)}/m</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSystemKey('lumina')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                      selectedSystemKey === 'lumina'
-                        ? 'bg-emerald-500/15 border-emerald-500/60 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-white text-xs sm:text-sm">Lumina 4K</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    </div>
-                    <span className="text-[11px] text-zinc-400 mt-1 block">5-Yr · {formatRate(53)}/m</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSystemKey('surgistart')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                      selectedSystemKey === 'surgistart'
-                        ? 'bg-amber-500/15 border-amber-500/60 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
-                        : 'bg-zinc-800/40 border-zinc-700/60 hover:border-zinc-600'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-white text-xs sm:text-sm">SurgiStart</span>
-                      <span className="w-2 h-2 rounded-full bg-amber-400" />
-                    </div>
-                    <span className="text-[11px] text-zinc-400 mt-1 block">3-Yr · {formatRate(34)}/m</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Slider 1: Surgeries Per Month */}
-              <div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Monthly Surgical Cases
-                  </label>
-                  <span className="font-mono text-lg font-bold text-emerald-400">
-                    {surgeriesPerMonth} <span className="text-xs text-zinc-400 font-normal">cases/mo</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="5"
-                  max="100"
-                  step="1"
-                  value={surgeriesPerMonth}
-                  onChange={(e) => setSurgeriesPerMonth(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
-                  <span>5 cases</span>
-                  <span>20 cases (default)</span>
-                  <span>100 cases</span>
-                </div>
-              </div>
-
-              {/* Slider 2: Average Duration */}
-              <div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Average Duration per Surgery
-                  </label>
-                  <span className="font-mono text-lg font-bold text-cyan-400">
-                    {avgDurationMins} <span className="text-xs text-zinc-400 font-normal">minutes</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="20"
-                  max="180"
-                  step="5"
-                  value={avgDurationMins}
-                  onChange={(e) => setAvgDurationMins(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
-                  <span>20 min (Diagnostic)</span>
-                  <span>60 min (default)</span>
-                  <span>180 min (Complex)</span>
-                </div>
-              </div>
-
-              {/* Slider 3: Competitor Capex */}
-              <div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Competitor Capex Benchmark
-                  </label>
-                  <span className="font-mono text-lg font-bold text-zinc-200">
-                    {formatCurrency(competitorCapex)}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="2500000"
-                  max="12000000"
-                  step="250000"
-                  value={competitorCapex}
-                  onChange={(e) => setCompetitorCapex(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-300"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
-                  <span>₹25L</span>
-                  <span>₹60L (default)</span>
-                  <span>₹1.20 Cr</span>
-                </div>
-              </div>
-
-              {/* Slider 4: Annual Maintenance (AMC) */}
-              <div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Competitor AMC / Service Agreement
-                  </label>
-                  <span className="font-mono text-lg font-bold text-zinc-200">
-                    {formatCurrency(competitorAmc)} <span className="text-xs text-zinc-400 font-normal">/ yr</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="200000"
-                  max="1500000"
-                  step="25000"
-                  value={competitorAmc}
-                  onChange={(e) => setCompetitorAmc(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-300"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
-                  <span>₹2L/yr</span>
-                  <span>₹6.99L/yr (default)</span>
-                  <span>₹15L/yr</span>
-                </div>
-              </div>
-
-              {/* Slider 5: Capital Rate / Financing */}
-              <div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Hospital Capital / Financing Rate
-                  </label>
-                  <span className="font-mono text-lg font-bold text-amber-400">
-                    {capitalRate}% <span className="text-xs text-zinc-400 font-normal">per annum</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="6"
-                  max="24"
-                  step="1"
-                  value={capitalRate}
-                  onChange={(e) => setCapitalRate(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
-                  <span>6% (Prime)</span>
-                  <span>12% (default)</span>
-                  <span>24%</span>
-                </div>
-              </div>
-
-              {/* Summary Stats Strip */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800 flex items-center justify-between text-xs text-zinc-300">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-zinc-400" />
-                  <span>Annual Operating Procedure Minutes:</span>
-                </div>
-                <span className="font-mono text-white font-bold">
-                  {economics.annualMinutes.toLocaleString()} min / year
-                </span>
-              </div>
-            </div>
-
-            {/* Right Calculations & ₹97L Comparison Display */}
-            <div className="lg:col-span-6 p-8 sm:p-10 rounded-3xl bg-zinc-900/80 border border-zinc-800/80 backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-              <div>
-                <span className="text-xs font-bold font-mono tracking-widest text-zinc-400 uppercase">
-                  {economics.termYears}-YEAR CUMULATIVE FINANCIAL IMPACT
-                </span>
-
-                {/* Customer Advantage Badge / Hero Card */}
-                <div className="mt-4 p-6 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-zinc-900/90 to-teal-500/10 border-2 border-emerald-500/50 shadow-inner">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                      <TrendingDown className="w-4 h-4" /> Guaranteed Customer Advantage
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-400 text-black">
-                      {economics.savingsPercent}% Lower Modelled Cost
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-5xl font-black text-white font-mono tracking-tight">
-                      Save {formatRawCurrency(economics.customerAdvantageSavings)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-300 mt-2">
-                    Modelled savings against conventional imported equipment purchase (Capex financed at {capitalRate}%, {economics.termYears} years AMC).
-                  </p>
-                </div>
-
-                {/* Comparison Grid */}
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800/90">
-                    <span className="text-xs text-zinc-400 block mb-1">UnivLabs Freedom Plan Outlay</span>
-                    <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-400">
-                      {formatCurrency(economics.totalFreedomCost)}
-                    </span>
-                    <span className="text-[11px] text-zinc-400 block mt-1">
-                      Privilege Retainer + Usage ({formatRate(economics.avgMinuteCost)}/m avg)
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-black/40 border border-zinc-800/90">
-                    <span className="text-xs text-zinc-400 block mb-1">Imported Benchmark Outlay</span>
-                    <span className="text-xl sm:text-2xl font-bold font-mono text-zinc-400 line-through">
-                      {formatCurrency(economics.competitorTotalCost)}
-                    </span>
-                    <span className="text-[11px] text-zinc-400 block mt-1">
-                      Capex ({formatCurrency(economics.competitorFinancedCapex)}) + AMC ({formatCurrency(economics.competitorTotalAmc)})
-                    </span>
-                  </div>
-                </div>
-
-                {/* Dynamic SVG Comparison Bar */}
-                <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-zinc-800">
-                  <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
-                    <span className="font-semibold uppercase tracking-wider text-white">5-Year TCO Visualizer</span>
-                    <span className="font-mono text-emerald-400">Freedom vs Capex Outlay</span>
-                  </div>
-
-                  {/* Competitor Bar */}
-                  <div className="space-y-2">
-                    <div>
-                      <div className="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
-                        <span>Imported Benchmark:</span>
-                        <span>{formatCurrency(economics.competitorTotalCost)}</span>
-                      </div>
-                      <div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden flex">
-                        <div className="h-full bg-rose-500/70" style={{ width: '70%' }} title="Financed Capex" />
-                        <div className="h-full bg-amber-500/70" style={{ width: '30%' }} title="5-Year AMC" />
-                      </div>
-                    </div>
-
-                    {/* Freedom Bar */}
-                    <div>
-                      <div className="flex justify-between text-[11px] font-mono text-emerald-400 mb-1">
-                        <span>UnivLabs Freedom:</span>
-                        <span className="font-bold">{formatCurrency(economics.totalFreedomCost)}</span>
-                      </div>
-                      <div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden flex">
-                        <div
-                          className="h-full bg-emerald-400"
-                          style={{
-                            width: `${Math.min(100, Math.max(10, Math.round((economics.totalFreedomCost / economics.competitorTotalCost) * 100)))}%`
-                          }}
-                          title="Freedom Total Outlay"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Year 1-5 rate schedule table */}
-                <div className="mt-6 pt-6 border-t border-zinc-800">
-                  <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-                    <span>Year-by-Year Freedom Billing</span>
-                    <span className="font-mono text-emerald-400">100% Tax Deductible OpEx</span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-2 text-center text-xs">
-                    {economics.yearlyData.map((data, idx) => (
-                      <div key={idx} className="bg-zinc-800/30 p-2 rounded-xl border border-zinc-800">
-                        <span className="text-[10px] text-zinc-400 block font-mono">Yr {data.year}</span>
-                        <span className="font-mono text-zinc-200 font-semibold">{formatCurrency(data.annualUsageCost)}</span>
-                        <span className="text-[9px] text-emerald-400 block font-mono mt-0.5">{formatRate(data.rate)}/m</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Duo */}
-              <div className="mt-8 pt-6 border-t border-zinc-800 space-y-3">
-                <button
-                  type="button"
-                  onClick={() => setIsDemoDrawerOpen(true)}
-                  className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.35)] transition-all cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-black" />
-                  Request 5-Day Clinical Demo with This Configuration
-                </button>
-                <Link
-                  to={isLoggedIn ? '/roi-studio' : '/login?redirect=/roi-studio'}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-xs text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-700/80 hover:bg-zinc-800 transition-colors"
-                >
-                  <Sliders className="w-3.5 h-3.5 text-emerald-400" />
-                  Open Full Multi-Tower Commercial ROI Studio
-                  <ExternalLink className="w-3.5 h-3.5 ml-1 text-zinc-400" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Surgical AI & Robotics Ecosystem Section */}
-      <section className="py-20 md:py-28 relative border-t border-zinc-800/80 bg-zinc-950/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold font-mono tracking-widest text-emerald-400 uppercase">
+          <div className="text-center max-w-4xl mx-auto mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">
               SURGICAL INTELLIGENCE ARCHITECTURE
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-2">
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
               CogniAxis.AI &amp; Robotic Integration
             </h2>
-            <p className="mt-4 text-zinc-400 text-base sm:text-lg">
+            <p className="mt-4 text-pretty text-zinc-400 text-base sm:text-lg">
               Extending surgical visualization beyond optical boundaries with embedded neural inference and microrobotic telemetry.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* 1. AxisEdge+ */}
-            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl flex flex-col justify-between hover:border-emerald-500/40 transition-all">
+            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 shadow-xl flex flex-col justify-between hover:border-emerald-500/40 transition-all">
               <div>
                 <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 w-fit mb-5">
                   <BrainCircuit className="w-6 h-6" />
@@ -2235,7 +1945,7 @@ const LandingPage: React.FC = () => {
             </div>
 
             {/* 2. SurgiVault */}
-            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl flex flex-col justify-between hover:border-blue-500/40 transition-all">
+            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 shadow-xl flex flex-col justify-between hover:border-blue-500/40 transition-all">
               <div>
                 <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 w-fit mb-5">
                   <HardDrive className="w-6 h-6" />
@@ -2251,9 +1961,9 @@ const LandingPage: React.FC = () => {
             </div>
 
             {/* 3. SurgiBot */}
-            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl flex flex-col justify-between hover:border-purple-500/40 transition-all">
+            <div className="p-8 rounded-3xl bg-zinc-900/70 border border-zinc-800/80 shadow-xl flex flex-col justify-between hover:border-blue-500/40 transition-all">
               <div>
-                <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 w-fit mb-5">
+                <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 w-fit mb-5">
                   <Bot className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-white tracking-tight">SurgiBot Robotics Link</h3>
@@ -2261,7 +1971,7 @@ const LandingPage: React.FC = () => {
                   Seamless kinematic integration with next-generation laparoscopic micro-manipulators and robotic arm holders. Provides active tremor cancellation and tele-surgical control.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-zinc-800 text-[11px] font-mono text-purple-400">
+              <div className="mt-6 pt-4 border-t border-zinc-800 text-[11px] font-mono text-blue-400">
                 Sub-Millimeter Motion Damping
               </div>
             </div>
@@ -2269,356 +1979,189 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Clinical Specs Comparison Matrix */}
-      <section id="specs" className="py-20 md:py-28 relative border-t border-zinc-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold font-mono tracking-widest text-emerald-400 uppercase">
-              TECHNICAL COMPARISON
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-2">
-              Clinical Engineering Specifications
+      {/* 9a. FAQ */}
+      <section id="faq" className="scroll-mt-16 lg:scroll-mt-[72px] py-12 md:py-16 relative border-t border-zinc-800/80">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8 md:mb-10">
+            <span className="text-xs font-semibold tracking-[0.16em] text-emerald-400 uppercase">FAQ</span>
+            <h2 className="text-balance text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              Common Questions
             </h2>
-            <p className="mt-4 text-zinc-400 text-base sm:text-lg">
-              Benchmarked against leading legacy German &amp; Japanese endoscopic towers.
-            </p>
           </div>
-
-          <div className="overflow-x-auto rounded-3xl border border-zinc-800/80 bg-zinc-900/60 backdrop-blur-xl shadow-2xl">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-zinc-800 bg-black/40 text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  <th className="py-4 px-6">Specification Parameter</th>
-                  <th className="py-4 px-6 text-emerald-400">UnivLabs LUMINA 4K</th>
-                  <th className="py-4 px-6 text-cyan-400">UnivLabs SPECTRA ICG</th>
-                  <th className="py-4 px-6 text-amber-400">UnivLabs SurgiStart</th>
-                  <th className="py-4 px-6 text-zinc-400">Legacy Imported Benchmarks</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-800/60 font-sans text-zinc-300 text-xs">
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Sensor Resolution &amp; Frame Rate</td>
-                  <td className="py-4 px-6 font-mono text-emerald-300">3840×2160 @ 60 FPS</td>
-                  <td className="py-4 px-6 font-mono text-cyan-300">3840×2160 @ 60 FPS (Dual Prism)</td>
-                  <td className="py-4 px-6 font-mono text-amber-300">1920×1080 @ 60 FPS</td>
-                  <td className="py-4 px-6 font-mono text-zinc-400">3840×2160 @ 30/60 FPS</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Light Source Architecture</td>
-                  <td className="py-4 px-6">Hybrid Xenon/LED (3500 lm)</td>
-                  <td className="py-4 px-6">Dual NIR 805nm + Solid LED</td>
-                  <td className="py-4 px-6">High-Lumen Medical LED</td>
-                  <td className="py-4 px-6">300W Xenon Bulb (500hr Life)</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Glass-to-Glass Latency</td>
-                  <td className="py-4 px-6 font-mono text-emerald-300">&lt; 4.8 ms</td>
-                  <td className="py-4 px-6 font-mono text-cyan-300">&lt; 5.2 ms</td>
-                  <td className="py-4 px-6 font-mono text-amber-300">&lt; 4.5 ms</td>
-                  <td className="py-4 px-6 font-mono text-zinc-400">12 - 25 ms</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Fluorescence Mode</td>
-                  <td className="py-4 px-6 text-zinc-400">Standard White Light</td>
-                  <td className="py-4 px-6 font-semibold text-cyan-300">Real-time Overlay + Heatmap</td>
-                  <td className="py-4 px-6 text-zinc-400">Full HD White Light</td>
-                  <td className="py-4 px-6 text-zinc-400">Optional ({formatCurrency(4000000)} Add-on)</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Capital Expenditure (Capex)</td>
-                  <td className="py-4 px-6 font-bold text-emerald-400 font-mono">{currency === 'USD' ? '$0' : '₹0'} (Zero Capex)</td>
-                  <td className="py-4 px-6 font-bold text-cyan-400 font-mono">{currency === 'USD' ? '$0' : '₹0'} (Zero Capex)</td>
-                  <td className="py-4 px-6 font-bold text-amber-400 font-mono">{currency === 'USD' ? '$0' : '₹0'} (Zero Capex)</td>
-                  <td className="py-4 px-6 font-bold text-rose-400 font-mono">{formatCurrency(6000000)} - {formatCurrency(12000000)}</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Annual Maintenance (AMC / CMC)</td>
-                  <td className="py-4 px-6 font-semibold text-emerald-400">Included in Per-Min Plan</td>
-                  <td className="py-4 px-6 font-semibold text-cyan-400">Included in Per-Min Plan</td>
-                  <td className="py-4 px-6 font-semibold text-amber-400">Included in Per-Min Plan</td>
-                  <td className="py-4 px-6 font-mono text-zinc-400">{formatCurrency(699000)} / year recurring</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Network Failure Tolerance</td>
-                  <td className="py-4 px-6 font-mono text-emerald-300">16-Hour Cryptographic Grace</td>
-                  <td className="py-4 px-6 font-mono text-cyan-300">16-Hour Cryptographic Grace</td>
-                  <td className="py-4 px-6 font-mono text-amber-300">16-Hour Cryptographic Grace</td>
-                  <td className="py-4 px-6 font-mono text-zinc-400">Hardware Lock / Dongle</td>
-                </tr>
-                <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">Medical Compliance</td>
-                  <td className="py-4 px-6">FDA 21 CFR 820 / Part 11</td>
-                  <td className="py-4 px-6">FDA 21 CFR 820 / Part 11</td>
-                  <td className="py-4 px-6">FDA 21 CFR 820 / Part 11</td>
-                  <td className="py-4 px-6">IEC 60601-1</td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="space-y-3">
+            <details className="group p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">
+                <span className="text-sm sm:text-base font-bold text-white">How is usage billed?</span>
+                <ChevronDown className="w-4 h-4 flex-shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm text-zinc-300 leading-relaxed">You are billed only for the minutes the tower runs during procedures, invoiced monthly. The per-minute rate steps down each year of the plan, and high-volume months are billed at a lower overage rate.</p>
+            </details>
+            <details className="group p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">
+                <span className="text-sm sm:text-base font-bold text-white">What happens if the internet drops during surgery?</span>
+                <ChevronDown className="w-4 h-4 flex-shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm text-zinc-300 leading-relaxed">Nothing changes in the theatre. The tower keeps working offline, so a network outage never locks you out mid-procedure.</p>
+            </details>
+            <details className="group p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">
+                <span className="text-sm sm:text-base font-bold text-white">Who maintains the system?</span>
+                <ChevronDown className="w-4 h-4 flex-shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm text-zinc-300 leading-relaxed">UnivLabs does. Servicing is part of the plan, and a failed unit is replaced on site with a hot-swap spare.</p>
+            </details>
           </div>
         </div>
       </section>
 
-      {/* 9. Bottom CTA Banner */}
-      <section className="py-16 relative border-t border-zinc-800 bg-gradient-to-r from-emerald-950/40 via-zinc-950 to-cyan-950/40">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            Ready to Upgrade Your Operating Suites?
-          </h2>
-          <p className="mt-4 text-zinc-300 text-base max-w-2xl mx-auto">
-            Book a 5-day clinical demonstration in your own surgical suites. Operate on actual cases with on-site UnivLabs clinical support.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setIsDemoDrawerOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-black" />
-              Book 5-Day Clinical Demo
-            </button>
-            <Link
-              to={isLoggedIn ? '/dashboard' : '/login'}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-sm text-zinc-200 bg-zinc-900 border border-zinc-700/80 hover:bg-zinc-800 transition-colors"
-            >
-              <Lock className="w-4 h-4 text-emerald-400" />
-              Hospital Portal Login
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 10. Dedicated Reach Us / Institutional & Commercial Inquiry Drawer */}
+      {/* 10. Reach Us — univlabs.in contact-page layout: full blue panel under the site header */}
       {isReachDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity cursor-pointer"
-            onClick={() => setIsReachDrawerOpen(false)}
-          />
+        <div
+          className="fixed inset-x-0 bottom-0 top-[64px] lg:top-[80px] z-30 overflow-y-auto bg-[#176bba] text-[#ffffff] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Reach UnivLabs"
+        >
+          <div className="w-full min-h-full px-5 sm:px-8 lg:px-24 py-6 lg:py-[clamp(20px,3vh,40px)] flex flex-col">
+            <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] flex-1 gap-12 xl:gap-24 items-stretch">
+              {/* Left: heading + direct contact details */}
+              <div className="flex flex-col">
+                <h2 className="text-[32px] xl:text-[46px] leading-[1.08] font-bold uppercase tracking-[-0.01em] text-[#ffffff] [text-wrap:balance]">
+                  Commercial, Institutional &amp; Support Connect.
+                </h2>
+                <div className="mt-6 h-[2px] w-12 bg-[#ffffff]/60" aria-hidden="true" />
 
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-            <div className="w-screen max-w-xl bg-zinc-950 border-l border-zinc-800 shadow-2xl flex flex-col justify-between">
-              {/* Drawer Header */}
-              <div className="p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
-                <div className="flex items-center gap-3">
-                  <UnivLabsLogo className="w-8 h-8" />
-                  <div>
-                    <h3 className="text-lg font-bold text-white">Reach UnivLabs</h3>
-                    <p className="text-xs text-zinc-400 font-mono">Commercial, Institutional &amp; Support Connect</p>
+                <dl className="mt-8 divide-y divide-[#ffffff]/20 border-b border-[#ffffff]/20 [&>div:first-child]:border-t [&>div:first-child]:border-[#ffffff]/20 text-[14px] text-[#ffffff]">
+                  <div className="py-3.5">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#ffffff]/75">
+                      Direct Communications Channel · SLA &lt; 4 Hours
+                    </dt>
+                    <dd className="mt-1.5 space-y-0.5">
+                      <div>+91 124 456 7890</div>
+                      <div>sales@univlabs.in</div>
+                    </dd>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsReachDrawerOpen(false)}
-                  className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                  <div className="py-3.5">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#ffffff]/75">Support</dt>
+                    <dd className="mt-1.5 space-y-0.5">
+                      <div>080 4895 7537</div>
+                      <div>support@univlabs.in</div>
+                    </dd>
+                  </div>
+                  <div className="py-3.5">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#ffffff]/75">Address</dt>
+                    <dd className="mt-1.5 leading-relaxed">UnivLabs Technologies, Electronic City, Sector 18, Gurugram, India</dd>
+                  </div>
+                </dl>
               </div>
 
-              {/* Drawer Scrollable Form */}
-              <form onSubmit={handleInquirySubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* Right: boxed enquiry form */}
+              <form onSubmit={handleInquirySubmit} className="border border-[#ffffff]/30 p-6 sm:p-7 flex flex-col justify-between gap-[clamp(14px,2.6vh,36px)]">
+                <div className="space-y-5">
+                <h3 className="text-[20px] font-medium uppercase tracking-[0.01em] text-[#ffffff]">Inquiry</h3>
+
                 {inquiryError && (
-                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
-                    {inquiryError}
-                  </div>
+                  <div className="p-3 bg-[#ffffff] text-[#b91c1c] text-xs font-semibold">{inquiryError}</div>
                 )}
 
-                {/* Direct Contact & Response SLA Quick Card */}
-                <div className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5" /> Direct Communications Channel
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      SLA &lt; 4 Hours
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-zinc-300 font-mono">
-                    <div className="flex items-center gap-2 p-2 rounded-xl bg-black/40 border border-white/5">
-                      <Phone className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>+91 124 456 7890</span>
-                    </div>
-                    <div className="flex items-center gap-2 p-2 rounded-xl bg-black/40 border border-white/5">
-                      <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>sales@univlabs.in</span>
-                    </div>
-                  </div>
-                  <div className="text-[11px] text-zinc-400 flex items-center gap-1.5 pt-1">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                    <span>UnivLabs Technologies, Electronic City, Sector 18, Gurugram, India</span>
-                  </div>
-                </div>
-
-                {/* 4 Targeted Inquiry Category Pills */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                  <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#ffffff] mb-2">
                     Inquiry Category / Department *
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
                     {[
                       { id: 'HOSPITAL_ONBOARDING', label: 'Hospital Onboarding', desc: 'Deploy towers in new facility' },
                       { id: 'DISTRIBUTOR_PARTNERSHIP', label: 'Distributor Partnership', desc: 'Regional dealership network' },
                       { id: 'TECHNICAL_SUPPORT', label: 'Technical Support', desc: 'Clinical & hardware engineers' },
                       { id: 'GENERAL_COMMERCIAL', label: 'Commercial & Financial', desc: 'Custom terms & corporate' },
-                    ].map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setInquiryForm({ ...inquiryForm, category: cat.id as any })}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          inquiryForm.category === cat.id
-                            ? 'bg-emerald-500/20 border-emerald-500 text-white'
-                            : 'bg-zinc-900 border-zinc-700/80 text-zinc-400 hover:text-white'
-                        }`}
+                    ].map((cat) => {
+                      const selected = inquiryForm.category === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setInquiryForm({ ...inquiryForm, category: cat.id as any })}
+                          aria-pressed={selected}
+                          className={`px-3 py-2 border text-left transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[#ffffff] border-[#ffffff] text-[#176bba]'
+                              : 'bg-transparent border-[#ffffff]/40 text-[#ffffff] hover:border-[#ffffff]'
+                          }`}
+                        >
+                          <div className="text-[12px] font-bold leading-snug">{cat.label}</div>
+                          <div className={`text-xs mt-0.5 leading-snug ${selected ? 'text-[#176bba]/80' : 'text-[#ffffff]/70'}`}>{cat.desc}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-[clamp(12px,2.6vh,32px)]">
+                  {[
+                    { key: 'name', label: 'Full Name *', type: 'text', required: true, placeholder: 'Dr. Rajesh / Executive Name' },
+                    { key: 'organization', label: 'Organization / Hospital *', type: 'text', required: true, placeholder: 'Apollo Healthcare / Partner MedTech' },
+                    { key: 'email', label: 'Official Email Address *', type: 'email', required: true, placeholder: 'contact@institution.org' },
+                    { key: 'phone', label: 'Phone Number (+91/Intl) *', type: 'tel', required: true, placeholder: '+91 98100 12345' },
+                    { key: 'designation', label: 'Professional Designation', type: 'text', required: false, placeholder: 'Managing Director / HOD Surgery' },
+                    { key: 'cityState', label: 'City & State', type: 'text', required: false, placeholder: 'Bengaluru, Karnataka' },
+                  ].map((f) => (
+                    <div key={f.key}>
+                      <label
+                        htmlFor={`reach-${f.key}`}
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#ffffff] mb-1.5"
                       >
-                        <div className="text-xs font-bold text-emerald-300">{cat.label}</div>
-                        <div className="text-[10px] text-zinc-400 mt-0.5">{cat.desc}</div>
-                      </button>
-                    ))}
-                  </div>
+                        {f.label}
+                      </label>
+                      <input
+                        id={`reach-${f.key}`}
+                        type={f.type}
+                        required={f.required}
+                        placeholder={f.placeholder}
+                        value={inquiryForm[f.key as 'name' | 'organization' | 'designation' | 'cityState' | 'email' | 'phone']}
+                        onChange={(e) => setInquiryForm({ ...inquiryForm, [f.key]: e.target.value })}
+                        className="w-full h-9 px-3 bg-[#ffffff] border-0 text-[13px] text-[#0f3f7a] focus:outline-none focus:ring-2 focus:ring-[#ffffff]/60"
+                      />
+                    </div>
+                  ))}
                 </div>
 
-                {/* Requester Name & Organization */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Full Name *
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="Dr. Rajesh / Executive Name"
-                        value={inquiryForm.name}
-                        onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Organization / Hospital *
-                    </label>
-                    <div className="relative">
-                      <Building className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="Apollo Healthcare / Partner MedTech"
-                        value={inquiryForm.organization}
-                        onChange={(e) => setInquiryForm({ ...inquiryForm, organization: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Designation & City/State */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Professional Designation
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Managing Director / HOD Surgery"
-                      value={inquiryForm.designation}
-                      onChange={(e) => setInquiryForm({ ...inquiryForm, designation: e.target.value })}
-                      className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      City &amp; State
-                    </label>
-                    <div className="relative">
-                      <MapPin className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="text"
-                        placeholder="Bengaluru, Karnataka"
-                        value={inquiryForm.cityState}
-                        onChange={(e) => setInquiryForm({ ...inquiryForm, cityState: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Email & Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Official Email Address *
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="email"
-                        required
-                        placeholder="contact@institution.org"
-                        value={inquiryForm.email}
-                        onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Phone Number (+91/Intl) *
-                    </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98100 12345"
-                        value={inquiryForm.phone}
-                        onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Inquiry Details / Message */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+                  <label
+                    htmlFor="reach-message"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#ffffff] mb-1.5"
+                  >
                     Inquiry Details &amp; Specific Requirements *
                   </label>
                   <textarea
-                    rows={4}
+                    id="reach-message"
+                    rows={3}
                     required
                     placeholder="Describe your surgical vision requirements, facility scale, partnership territory, or technical queries..."
                     value={inquiryForm.message}
                     onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full h-[clamp(72px,15vh,170px)] px-3 py-2.5 bg-[#ffffff] border-0 text-[13px] text-[#0f3f7a] resize-none focus:outline-none focus:ring-2 focus:ring-[#ffffff]/60"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full py-4 px-6 rounded-2xl font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all cursor-pointer"
-                >
-                  SUBMIT INQUIRY ↘
-                </button>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <label className="flex items-center gap-2.5 text-[12px] text-[#ffffff] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      required
+                      className="w-4 h-4 shrink-0 accent-[#ffffff] cursor-pointer"
+                    />
+                    I consent to UnivLabs contacting me about this enquiry.
+                  </label>
+                  <button
+                    type="submit"
+                    className="h-9 px-5 inline-flex items-center rounded-full bg-[#ffffff] text-[#176bba] text-[11px] font-bold uppercase tracking-[0.1em] hover:bg-[#eef5fc] transition-colors cursor-pointer"
+                  >
+                    Submit Inquiry ↘
+                  </button>
+                </div>
               </form>
-
-              {/* Drawer Footer */}
-              <div className="p-4 border-t border-zinc-800 bg-zinc-900/60 flex items-center justify-between text-xs text-zinc-400 font-mono">
-                <span className="flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                  +91 (0) 124 4567 890
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                  support@univlabs.in
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -2629,264 +2172,274 @@ const LandingPage: React.FC = () => {
         <div className="fixed inset-0 z-50 overflow-hidden">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity cursor-pointer"
+            className="fixed inset-0 bg-black/80 transition-opacity cursor-pointer"
             onClick={() => setIsDemoDrawerOpen(false)}
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-            <div className="w-screen max-w-xl bg-zinc-950 border-l border-zinc-800 shadow-2xl flex flex-col justify-between">
+            <div className="w-screen max-w-xl bg-zinc-950 border-l border-zinc-800 shadow-2xl flex flex-col">
               {/* Drawer Header */}
-              <div className="p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
-                <div className="flex items-center gap-3">
-                  <UnivLabsLogo className="w-8 h-8" />
+              <div className="px-6 py-5 border-b border-zinc-800 flex items-start justify-between gap-4 bg-zinc-900">
+                <div className="flex items-start gap-3">
+                  <UnivLabsLogo className="w-8 h-8 mt-0.5" />
                   <div>
-                    <h3 className="text-lg font-bold text-white">Book 5-Day Clinical Evaluation</h3>
-                    <p className="text-xs text-zinc-400 font-mono">Zero-Capex Operating Suite Trial</p>
+                    <h3 className="text-lg font-bold text-white leading-tight">Book a 5-Day Clinical Demo</h3>
+                    <p className="mt-1 text-sm text-zinc-400">A complete tower in your theatre, with an on-site specialist.</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsDemoDrawerOpen(false)}
-                  className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
+                  aria-label="Close"
+                  className="p-2 -mr-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Drawer Scrollable Form */}
-              <form onSubmit={handleLeadSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+              <form onSubmit={handleLeadSubmit} className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
                 {formError && (
-                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm font-medium">
                     {formError}
                   </div>
                 )}
 
-                {/* Requester Name & Title */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Clinician / Requester Name *
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                {/* Section 1: Contact details */}
+                <fieldset className="space-y-4">
+                  <legend className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-400 mb-4">Your details</legend>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:items-end">
+                    <div>
+                      <label htmlFor="demo-name" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Full name <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <User className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          id="demo-name"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          placeholder="Your name"
+                          value={leadForm.name}
+                          onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                          className="w-full h-11 pl-9 pr-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-title" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Job title
+                      </label>
                       <input
+                        id="demo-title"
                         type="text"
-                        required
-                        placeholder="Dr. Rajesh Sharma"
-                        value={leadForm.name}
-                        onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                        autoComplete="organization-title"
+                        placeholder="e.g. Chief Surgeon"
+                        value={leadForm.title}
+                        onChange={(e) => setLeadForm({ ...leadForm, title: e.target.value })}
+                        className="w-full h-11 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                       />
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-hospital" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Hospital or clinic <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <Building className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          id="demo-hospital"
+                          type="text"
+                          required
+                          autoComplete="organization"
+                          placeholder="Hospital name"
+                          value={leadForm.hospitalName}
+                          onChange={(e) => setLeadForm({ ...leadForm, hospitalName: e.target.value })}
+                          className="w-full h-11 pl-9 pr-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-city" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        City and state <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <MapPin className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          id="demo-city"
+                          type="text"
+                          required
+                          placeholder="e.g. Pune, Maharashtra"
+                          value={leadForm.cityState}
+                          onChange={(e) => setLeadForm({ ...leadForm, cityState: e.target.value })}
+                          className="w-full h-11 pl-9 pr-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-email" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Work email <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          id="demo-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          placeholder="name@hospital.org"
+                          value={leadForm.email}
+                          onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                          className="w-full h-11 pl-9 pr-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-phone" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Phone <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <Phone className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          id="demo-phone"
+                          type="tel"
+                          required
+                          autoComplete="tel"
+                          placeholder="+91"
+                          value={leadForm.phone}
+                          onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                          className="w-full h-11 pl-9 pr-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                {/* Section 2: Demo details */}
+                <fieldset className="space-y-4 pt-6 border-t border-zinc-800">
+                  <legend className="sr-only">Demo details</legend>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-400">Demo details</p>
+
+                  <div>
+                    <span className="block text-sm font-medium text-zinc-300 mb-1.5">
+                      System to evaluate <span className="text-rose-400">*</span>
+                    </span>
+                    <div role="radiogroup" aria-label="System to evaluate" className="grid grid-cols-3 gap-2">
+                      {['Spectra ICG 4K', 'Lumina 4K UHD', 'SurgiStart'].map((sys) => (
+                        <button
+                          key={sys}
+                          type="button"
+                          role="radio"
+                          aria-checked={leadForm.system === sys}
+                          onClick={() => setLeadForm({ ...leadForm, system: sys })}
+                          className={`h-11 px-2 rounded-xl border text-sm font-semibold transition-colors text-center cursor-pointer ${
+                            leadForm.system === sys
+                              ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
+                              : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white'
+                          }`}
+                        >
+                          {sys}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:items-end">
+                    <div>
+                      <label htmlFor="demo-volume" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Monthly cases
+                      </label>
+                      <select
+                        id="demo-volume"
+                        value={leadForm.monthlyVolume}
+                        onChange={(e) => setLeadForm({ ...leadForm, monthlyVolume: e.target.value })}
+                        className="w-full h-11 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+                      >
+                        <option value="< 15 cases/month">Fewer than 15</option>
+                        <option value="15 - 30 cases/month">15 – 30</option>
+                        <option value="30 - 60 cases/month">30 – 60</option>
+                        <option value="60+ cases/month">More than 60</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="demo-speciality" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                        Speciality
+                      </label>
+                      <select
+                        id="demo-speciality"
+                        value={leadForm.speciality}
+                        onChange={(e) => setLeadForm({ ...leadForm, speciality: e.target.value })}
+                        className="w-full h-11 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+                      >
+                        <option value="Laparoscopic GI / General">Laparoscopic GI / General</option>
+                        <option value="HPB & Liver Surgery">HPB &amp; Liver Surgery</option>
+                        <option value="Gynaecological Laparoscopy">Gynaecological Laparoscopy</option>
+                        <option value="Urology & Endourology">Urology &amp; Endourology</option>
+                        <option value="Bariatric & Metabolic">Bariatric &amp; Metabolic</option>
+                        <option value="Surgical Oncology">Surgical Oncology</option>
+                      </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Professional Title / Designation
+                    <label htmlFor="demo-urgency" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                      Preferred start
                     </label>
-                    <input
-                      type="text"
-                      placeholder="Chief Surgeon / Bio-Med Head"
-                      value={leadForm.title}
-                      onChange={(e) => setLeadForm({ ...leadForm, title: e.target.value })}
-                      className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                    <select
+                      id="demo-urgency"
+                      value={leadForm.urgency}
+                      onChange={(e) => setLeadForm({ ...leadForm, urgency: e.target.value })}
+                      className="w-full h-11 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+                    >
+                      <option value="Immediate (Next 7-10 Days)">As soon as possible (7–10 days)</option>
+                      <option value="Within 3-4 Weeks">Within 3–4 weeks</option>
+                      <option value="Next Month / Planning Stage">Next month or later</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="demo-notes" className="block text-sm font-medium text-zinc-300 mb-1.5">
+                      Notes <span className="font-normal text-zinc-500">(optional)</span>
+                    </label>
+                    <textarea
+                      id="demo-notes"
+                      rows={3}
+                      placeholder="Scope sizes, light cables or anything else we should bring"
+                      value={leadForm.notes}
+                      onChange={(e) => setLeadForm({ ...leadForm, notes: e.target.value })}
+                      className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 resize-y"
                     />
                   </div>
-                </div>
-
-                {/* Hospital Name & City/State */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Hospital / Institution Name *
-                    </label>
-                    <div className="relative">
-                      <Building className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="Apollo Multispecialty Hospital"
-                        value={leadForm.hospitalName}
-                        onChange={(e) => setLeadForm({ ...leadForm, hospitalName: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      City &amp; State *
-                    </label>
-                    <div className="relative">
-                      <MapPin className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="Chennai, Tamil Nadu"
-                        value={leadForm.cityState}
-                        onChange={(e) => setLeadForm({ ...leadForm, cityState: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Email & Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Official Email Address *
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="email"
-                        required
-                        placeholder="surgeon@hospital.org"
-                        value={leadForm.email}
-                        onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Contact Phone (+91/Intl) *
-                    </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98401 23456"
-                        value={leadForm.phone}
-                        onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* System Selection */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
-                    Select Surgical Vision Suite for Demonstration *
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['Spectra ICG 4K', 'Lumina 4K UHD', 'SurgiStart'].map((sys) => (
-                      <button
-                        key={sys}
-                        type="button"
-                        onClick={() => setLeadForm({ ...leadForm, system: sys })}
-                        className={`p-3 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${
-                          leadForm.system === sys
-                            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                            : 'bg-zinc-900 border-zinc-700/80 text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {sys}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Volume & Speciality */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Estimated Monthly Surgery Volume
-                    </label>
-                    <select
-                      value={leadForm.monthlyVolume}
-                      onChange={(e) => setLeadForm({ ...leadForm, monthlyVolume: e.target.value })}
-                      className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                    >
-                      <option value="< 15 cases/month">&lt; 15 cases/month</option>
-                      <option value="15 - 30 cases/month">15 - 30 cases/month</option>
-                      <option value="30 - 60 cases/month">30 - 60 cases/month</option>
-                      <option value="60+ cases/month">60+ cases/month</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Clinical Speciality
-                    </label>
-                    <select
-                      value={leadForm.speciality}
-                      onChange={(e) => setLeadForm({ ...leadForm, speciality: e.target.value })}
-                      className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                    >
-                      <option value="Laparoscopic GI / General">Laparoscopic GI / General</option>
-                      <option value="HPB & Liver Surgery">HPB &amp; Liver Surgery</option>
-                      <option value="Gynaecological Laparoscopy">Gynaecological Laparoscopy</option>
-                      <option value="Urology & Endourology">Urology &amp; Endourology</option>
-                      <option value="Bariatric & Metabolic">Bariatric &amp; Metabolic</option>
-                      <option value="Surgical Oncology">Surgical Oncology</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Delivery Urgency */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Preferred Evaluation Window / Delivery Urgency
-                  </label>
-                  <select
-                    value={leadForm.urgency}
-                    onChange={(e) => setLeadForm({ ...leadForm, urgency: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                  >
-                    <option value="Immediate (Next 7-10 Days)">Immediate (Next 7-10 Days)</option>
-                    <option value="Within 3-4 Weeks">Within 3-4 Weeks</option>
-                    <option value="Next Month / Planning Stage">Next Month / Planning Stage</option>
-                  </select>
-                </div>
-
-                {/* Special Instructions */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Theater Notes / Optical Scope Requirements (Optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Specific scope diameter (e.g. 10mm 30°), light cables, or high-flow CO2 insufflation notes..."
-                    value={leadForm.notes}
-                    onChange={(e) => setLeadForm({ ...leadForm, notes: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/80 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-
-                {/* In-Vivo Evaluation Notice */}
-                <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-emerald-400">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>5 Working Days In-Vivo Evaluation Guarantee</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-400 leading-relaxed">
-                    Demo fee ₹10,000 covers on-site clinical application specialist, sterile scope sets, and insurance. 100% credited against your Privilege Retainer upon system allocation.
-                  </p>
-                </div>
+                </fieldset>
 
                 <button
                   type="submit"
-                  className="w-full py-4 px-6 rounded-2xl font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all cursor-pointer"
+                  className="w-full h-12 px-6 rounded-xl font-semibold text-base text-black bg-emerald-400 hover:bg-emerald-300 shadow-sm transition-colors cursor-pointer"
                 >
-                  DISPATCH 5-DAY DEMO REQUEST ↘
+                  Request Demo
                 </button>
               </form>
 
-              {/* Drawer Footer Hotline */}
-              <div className="p-4 border-t border-zinc-800 bg-zinc-900/60 flex items-center justify-between text-xs text-zinc-400 font-mono">
-                <span className="flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                  +91 (0) 124 4567 890
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                  clinical-trials@univlabs.in
-                </span>
+              {/* Drawer Footer Contact */}
+              <div className="px-6 py-4 border-t border-zinc-800 bg-zinc-900 flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-400">
+                <span>Prefer to talk?</span>
+                <div className="flex items-center gap-4">
+                  <a href="tel:+918048957537" className="flex items-center gap-1.5 hover:text-white transition-colors">
+                    <Phone className="w-4 h-4 text-emerald-400" />
+                    080 4895 7537
+                  </a>
+                  <a href="mailto:clinical-trials@univlabs.in" className="flex items-center gap-1.5 hover:text-white transition-colors">
+                    <Mail className="w-4 h-4 text-emerald-400" />
+                    clinical-trials@univlabs.in
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -2897,7 +2450,7 @@ const LandingPage: React.FC = () => {
       {isReachConfirmModalOpen && submittedInquiry && (
         <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
+            className="fixed inset-0 bg-black/85 cursor-pointer"
             onClick={() => setIsReachConfirmModalOpen(false)}
           />
 
@@ -2914,7 +2467,7 @@ const LandingPage: React.FC = () => {
               {/* Reference Tracking ID Card */}
               <div className="mt-6 p-4 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
                 <div className="text-left">
-                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-mono block">Inquiry Reference ID</span>
+                  <span className="text-xs text-zinc-400 uppercase tracking-wider font-mono block">Inquiry Reference ID</span>
                   <span className="text-base sm:text-lg font-mono font-black text-emerald-400">
                     {submittedInquiry.id}
                   </span>
@@ -2952,15 +2505,15 @@ const LandingPage: React.FC = () => {
               {/* SLA Steps */}
               <div className="mt-5 text-left text-xs text-zinc-400 space-y-2">
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
                   <span>Inquiry routed to regional directorate and commercial desk.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
                   <span>A dedicated representative will contact you via phone or email within 4 hours.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
                   <span>Formal documentation, pricing schedules, or partnership contracts delivered.</span>
                 </div>
               </div>
@@ -2987,7 +2540,7 @@ const LandingPage: React.FC = () => {
       {isConfirmModalOpen && submittedLead && (
         <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
+            className="fixed inset-0 bg-black/85 cursor-pointer"
             onClick={() => setIsConfirmModalOpen(false)}
           />
 
@@ -3004,7 +2557,7 @@ const LandingPage: React.FC = () => {
               {/* Reference Tracking ID Card */}
               <div className="mt-6 p-4 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
                 <div className="text-left">
-                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-mono block">Reference Tracking ID</span>
+                  <span className="text-xs text-zinc-400 uppercase tracking-wider font-mono block">Reference Tracking ID</span>
                   <span className="text-base sm:text-lg font-mono font-black text-emerald-400">
                     {submittedLead.id}
                   </span>
@@ -3042,15 +2595,15 @@ const LandingPage: React.FC = () => {
               {/* SLA Steps */}
               <div className="mt-5 text-left text-xs text-zinc-400 space-y-2">
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
                   <span>A Clinical Application Director will call you within 4 hours to verify OT specifications.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
                   <span>System tower and sterile optics are prepared for transit with express cold-seal packaging.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
                   <span>UnivLabs specialist arrives on site to configure the tower and support your first surgical cases.</span>
                 </div>
               </div>
@@ -3058,7 +2611,7 @@ const LandingPage: React.FC = () => {
               {/* Hotline */}
               <div className="mt-6 pt-4 border-t border-zinc-800 text-xs text-zinc-400 flex items-center justify-between">
                 <span>Coordinator Hotline:</span>
-                <span className="font-mono text-emerald-400 font-bold">+91 (0) 124 4567 890</span>
+                <span className="font-mono text-emerald-400 font-bold">080 4895 7537</span>
               </div>
 
               <button
@@ -3074,7 +2627,7 @@ const LandingPage: React.FC = () => {
       )}
 
       {/* 11. Footer */}
-      <footer className="border-t border-zinc-800/80 bg-[#09090b] pt-14 pb-12 text-zinc-400 text-xs">
+      <footer className="border-t border-zinc-800/80 bg-zinc-950 pt-14 pb-28 lg:pb-12 text-zinc-400 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
             {/* Col 1 */}
@@ -3087,10 +2640,10 @@ const LandingPage: React.FC = () => {
                 Pioneering high-precision medical imaging, surgical endoscopic visualization, and IoT-enabled surgical freedom subscription infrastructure in India.
               </p>
               <div className="flex items-center gap-4 text-xs font-mono text-zinc-400 pt-2">
-                <span className="flex items-center gap-1.5">
+                <a href="tel:+918048957537" className="flex items-center gap-1.5 hover:text-white transition-colors">
                   <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                  +91 (0) 124 4567 890
-                </span>
+                  080 4895 7537
+                </a>
                 <span className="flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-emerald-400" />
                   support@univlabs.in
@@ -3102,47 +2655,31 @@ const LandingPage: React.FC = () => {
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-white">Surgical Systems</h4>
               <ul className="space-y-2 text-zinc-400">
-                <li><button onClick={() => scrollToSection('surgical-vision')} className="hover:text-white transition-colors cursor-pointer">SPECTRA ICG 4K Tower</button></li>
-                <li><button onClick={() => scrollToSection('surgical-vision')} className="hover:text-white transition-colors cursor-pointer">LUMINA 4K UHD Tower</button></li>
-                <li><button onClick={() => scrollToSection('surgical-vision')} className="hover:text-white transition-colors cursor-pointer">SurgiStart Suite</button></li>
-                <li><button onClick={() => scrollToSection('optical-visualizer')} className="hover:text-white transition-colors cursor-pointer">Optical Engine Visualizer</button></li>
-                <li><button onClick={() => scrollToSection('specs')} className="hover:text-white transition-colors cursor-pointer">Clinical Hardware Matrix</button></li>
+                <li><button onClick={() => scrollToSection('system-spectra')} className="hover:text-white transition-colors cursor-pointer">Spectra ICG 4K</button></li>
+                <li><button onClick={() => scrollToSection('system-lumina')} className="hover:text-white transition-colors cursor-pointer">Lumina 4K UHD</button></li>
+                <li><button onClick={() => scrollToSection('system-surgistart')} className="hover:text-white transition-colors cursor-pointer">SurgiStart</button></li>
+                <li><button onClick={() => scrollToSection('optical-visualizer')} className="hover:text-white transition-colors cursor-pointer">Optical Engine Simulator</button></li>
+                <li><button onClick={() => scrollToSection('specs')} className="hover:text-white transition-colors cursor-pointer">Technical Specifications</button></li>
               </ul>
             </div>
 
             {/* Col 3 */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-white">Clinical &amp; Hospital Portal</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">Get Started</h4>
               <ul className="space-y-2 text-zinc-400">
-                <li><Link to={isLoggedIn ? "/dashboard" : "/login"} className="hover:text-white transition-colors">Portal Authentication</Link></li>
-                <li><Link to="/roi-studio" className="hover:text-white transition-colors">Commercial ROI Studio</Link></li>
-                <li><Link to={isLoggedIn ? "/balance" : "/login?redirect=/balance"} className="hover:text-white transition-colors">Voucher Reconciliation</Link></li>
-                <li><Link to={isLoggedIn ? "/audit" : "/login?redirect=/audit"} className="hover:text-white transition-colors">Part 11 Audit Viewer</Link></li>
-                <li>
-                  <button
-                    onClick={() => setIsReachDrawerOpen(true)}
-                    className="hover:text-emerald-400 transition-colors text-left cursor-pointer"
-                  >
-                    Request 5-Day Clinical Demo
-                  </button>
-                </li>
+                <li><button onClick={() => scrollToSection('eight-step-path')} className="hover:text-white transition-colors cursor-pointer">How It Works</button></li>
+                <li><button onClick={() => scrollToSection('calculator')} className="hover:text-white transition-colors cursor-pointer">Cost Calculator</button></li>
+                <li><button onClick={() => scrollToSection('faq')} className="hover:text-white transition-colors cursor-pointer">FAQ</button></li>
+                <li><button onClick={() => setIsReachDrawerOpen(true)} className="hover:text-white transition-colors cursor-pointer">Contact Us</button></li>
               </ul>
             </div>
           </div>
 
-          {/* Regulatory Disclaimer */}
-          <div className="pt-8 border-t border-zinc-800/80 space-y-4">
-            <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 text-[11px] leading-relaxed text-zinc-400 flex items-start gap-3">
-              <Info className="w-4 h-4 text-zinc-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <strong>Medical Device Regulatory Notice:</strong> The SPECTRA ICG 4K, LUMINA 4K, and SurgiStart Endoscopic Visualization Systems are manufactured under certified ISO 13485:2016 quality management protocols and FDA 21 CFR 820 medical device requirements. Software telemetry and audit logs are preserved in accordance with FDA 21 CFR Part 11 electronic records mandates. All hospital clinical trials and demonstrations are conducted in alignment with institutional ethics guidelines.
-              </div>
-            </div>
-
+          <div className="pt-8 border-t border-zinc-800/80">
             <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-400 gap-2">
               <p>© 2026 UnivLabs Technologies Private Limited. All rights reserved.</p>
               <div className="flex items-center gap-4">
-                <span>Privacy Policy</span>
+                <a href="https://www.univlabs.in/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white underline-offset-4 hover:underline">Privacy Policy</a>
                 <span>•</span>
                 <span>Terms of Service</span>
                 <span>•</span>
@@ -3152,6 +2689,18 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {showStickyCta && !mobileMenuOpen && !isDemoDrawerOpen && !isReachDrawerOpen && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-4 py-3 bg-[#ffffff]/95 border-t border-[#dbe7f5] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            onClick={() => setIsDemoDrawerOpen(true)}
+            className="w-full py-3 rounded-full font-bold text-sm text-black bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+          >
+            Book 5-Day Clinical Demo
+          </button>
+        </div>
+      )}
     </div>
   );
 };

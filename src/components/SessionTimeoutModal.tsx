@@ -24,7 +24,7 @@ export const SessionTimeoutModal: React.FC<SessionTimeoutModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className={`w-full max-w-md rounded-2xl bg-[#0f1422] border p-6 shadow-2xl transition-all duration-300 ${
+        className={`w-full max-w-md rounded-2xl bg-zinc-900 border p-6 shadow-2xl transition-all duration-300 ${
           isUrgent 
             ? 'border-rose-500/50 shadow-rose-950/50 shadow-2xl' 
             : 'border-amber-500/40 shadow-amber-950/40 shadow-xl'
