@@ -7,7 +7,9 @@
 [![PWA Ready](https://img.shields.io/badge/PWA-Detachable%20Installable-success.svg)](https://web.dev/progressive-web-apps/)
 [![IEC 62304 Compliant](https://img.shields.io/badge/IEC%2062304-Class%20B-blue.svg)](https://www.iso.org/standard/38421.html)
 
-The **UnivLabs CCP Web Portal** is an installable, high-reliability Progressive Web Application (PWA) designed for clinical staff, biomedical engineers, hospital administrators, and UnivLabs operations personnel. It interfaces with the unified `csm-backend` (port 8000) or standalone Subscription Server to provide real-time tower telemetry monitoring, subscription billing, customer management, quality complaints resolution, and remote maintenance.
+> **Cloud & Production Deployment**: See **[DEPLOYMENT.md](DEPLOYMENT.md)** for build args (`VITE_API_URL`), runtime `/config.json` overrides, WebSocket `/ws` rules, and Nginx proxy topologies (no code changes needed).
+
+The **UnivLabs CCP Web Portal** is an installable, high-reliability Progressive Web Application (PWA) designed for clinical staff, biomedical engineers, hospital administrators, and UnivLabs operations personnel. It interfaces with the unified `csm-backend` (port 4040) to provide real-time tower telemetry monitoring, subscription billing, customer management, quality complaints resolution, and remote maintenance.
 
 ---
 
