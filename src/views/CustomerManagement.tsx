@@ -161,9 +161,12 @@ const CustomerManagement: React.FC = () => {
     try {
       await updateTower(assignTowerId, { customer_id: selectedCustomerForTowers.customer_id });
       await fetchData();
+      addToast(`Tower ${assignTowerId} assigned successfully`, 'success');
       setAssignTowerId('');
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to assign tower", err);
+      const msg = err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'Failed to assign tower';
+      addToast(`Assignment failed: ${msg}`, 'error');
     } finally {
       setIsUpdatingTowers(false);
     }
@@ -174,8 +177,11 @@ const CustomerManagement: React.FC = () => {
     try {
       await updateTower(towerId, { customer_id: '' });
       await fetchData();
-    } catch (err) {
+      addToast(`Tower ${towerId} unassigned`, 'success');
+    } catch (err: any) {
       console.error("Failed to unassign tower", err);
+      const msg = err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'Failed to unassign tower';
+      addToast(`Unassign failed: ${msg}`, 'error');
     } finally {
       setIsUpdatingTowers(false);
     }

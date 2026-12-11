@@ -435,11 +435,21 @@ const SessionLogs: React.FC = () => {
     },
     { 
       header: 'Status', 
-      accessor: (row: Session) => (
-        <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${statusBadgeClass(row.status)}`}>
-          {formatStatusLabel(row.status)}
-        </span>
-      )
+      accessor: (row: Session) => {
+        const pausedLinkLost = isSessionOngoing(row.status) && (row.hub_state === 'DISCONNECTED' || row.is_tower_online === false);
+        return (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border ${statusBadgeClass(row.status)}`}>
+              {formatStatusLabel(row.status)}
+            </span>
+            {pausedLinkLost && (
+              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/30" title="Serial or cloud link lost; awaiting authoritative Hub sync">
+                Link Lost (Paused)
+              </span>
+            )}
+          </div>
+        );
+      }
     },
     { 
       header: 'Actions', 

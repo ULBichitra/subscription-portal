@@ -327,6 +327,8 @@ export interface Session {
   status: string;
   session_elapsed_sec?: number | null;
   elapsed_sec?: number | null;
+  is_tower_online?: boolean | null;
+  hub_state?: string | null;
 }
 
 export interface SessionTimeline {

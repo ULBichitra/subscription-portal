@@ -99,7 +99,7 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
       onSuccess();
       onClose();
     } catch (err: any) {
-      const detail = err.response?.data?.detail || err.message || 'Failed to assign and activate tower';
+      const detail = err.response?.data?.message || err.response?.data?.detail || err.message || 'Failed to assign and activate tower';
       setErrorMessage(detail);
       addToast(`Assignment failed: ${detail}`, 'error');
     } finally {

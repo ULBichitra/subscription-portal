@@ -482,7 +482,7 @@ const TowerManagement: React.FC = () => {
       setSelectedTower(updated);
       await fetchData();
     } catch (err: any) {
-      setAssignError(err.response?.data?.detail || 'Failed to assign plan');
+      setAssignError(err.response?.data?.message || err.response?.data?.detail || err.message || 'Failed to assign plan');
     } finally {
       setIsAssigning(false);
     }
@@ -498,7 +498,7 @@ const TowerManagement: React.FC = () => {
       setSelectedTower(updated);
       await fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to unassign tower');
+      alert(err.response?.data?.message || err.response?.data?.detail || err.message || 'Failed to unassign tower');
     } finally {
       setIsUnassigning(false);
     }
@@ -524,7 +524,7 @@ const TowerManagement: React.FC = () => {
         } : null);
       }
     } catch (err: any) {
-      setReassignError(err.response?.data?.detail || err.message || 'Failed to reassign tower');
+      setReassignError(err.response?.data?.message || err.response?.data?.detail || err.message || 'Failed to reassign tower');
     } finally {
       setIsReassigning(false);
     }
@@ -548,7 +548,7 @@ const TowerManagement: React.FC = () => {
       setLeaseDays(0);
       await fetchData();
     } catch (err: any) {
-      setLeaseError(err.response?.data?.detail || 'Failed to assign lease');
+      setLeaseError(err.response?.data?.message || err.response?.data?.detail || err.message || 'Failed to assign lease');
     } finally {
       setIsAssigningLease(false);
     }
