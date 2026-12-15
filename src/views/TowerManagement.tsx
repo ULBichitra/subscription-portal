@@ -571,7 +571,7 @@ const TowerManagement: React.FC = () => {
       await fetchData();
       setSelectedTower(prev => prev ? { ...prev, suspension_active: true, suspension_reason: suspendReason.trim() } : null);
     } catch (err: any) {
-      setSuspendError(err.response?.data?.detail || 'Failed to suspend tower');
+      setSuspendError(err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'Failed to suspend tower');
     } finally {
       setIsSuspending(false);
     }
@@ -1008,7 +1008,7 @@ const TowerManagement: React.FC = () => {
                               await replaceTowerPc(prevSwapTowerId, tower.tower_id);
                               fetchData();
                             } catch (err: any) {
-                              alert(err?.response?.data?.detail || err?.message || 'Failed to migrate PC subscription');
+                              alert(err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'Failed to migrate PC subscription');
                             }
                           }}
                           className="text-[10px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold px-2.5 py-1 rounded-lg border border-emerald-500/40 transition-colors flex items-center gap-1 cursor-pointer"

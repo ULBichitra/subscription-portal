@@ -217,7 +217,7 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
       addToast(`Tower ${tower.tower_id} reactivated.`, 'success');
       onTowerUpdated?.();
     } catch (err: any) {
-      addToast(err.response?.data?.detail || 'Reactivation failed', 'error');
+      addToast(err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'Reactivation failed', 'error');
     }
   };
 
@@ -334,15 +334,20 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                     Reactivate
                   </button>
                 ) : (
-                  onOpenSuspendModal && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenSuspendModal(tower)}
-                      className="py-1.5 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                      Suspend
-                    </button>
-                  )
+                  onOpenSuspendModal && (() => {
+                    const canSuspend = Boolean(tower.customer_id) && tower.status !== 'UNASSIGNED' && tower.status !== 'RETIRED';
+                    return (
+                      <button
+                        type="button"
+                        disabled={!canSuspend}
+                        title={canSuspend ? 'Suspend Tower Access' : 'Assign this tower to a hospital before suspending'}
+                        onClick={() => onOpenSuspendModal(tower)}
+                        className="py-1.5 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-rose-500/20"
+                      >
+                        Suspend
+                      </button>
+                    );
+                  })()
                 )}
               </div>
             )}
@@ -546,7 +551,7 @@ export const TowerDetailModal: React.FC<TowerDetailModalProps> = ({
                             onTowerUpdated?.();
                             onClose();
                           } catch (err: any) {
-                            addToast(err?.response?.data?.detail || err?.message || 'PC transfer failed', 'error');
+                            addToast(err?.response?.data?.message || err?.response?.data?.detail || err?.message || 'PC transfer failed', 'error');
                           } finally {
                             setIsReplacingPc(false);
                           }
