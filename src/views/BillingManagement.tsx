@@ -57,11 +57,6 @@ export const BillingManagement: React.FC = () => {
   const [genCustomerId, setGenCustomerId] = useState<string>('');
   const [genTowerId, setGenTowerId] = useState<string>('');
   const [genBillingMonth, setGenBillingMonth] = useState<string>(new Date().toISOString().slice(0, 7));
-  const [genSurgeriesCount, setGenSurgeriesCount] = useState<number>(20);
-  const [genTotalMinutes, setGenTotalMinutes] = useState<number>(1200);
-  const [genBaseRate, setGenBaseRate] = useState<number>(16.0);
-  const [genIncRate, setGenIncRate] = useState<number>(16.0);
-  const [genDiscountPct, setGenDiscountPct] = useState<number>(0);
   const [genNotes, setGenNotes] = useState<string>('Freedom Plan monthly Pay-Per-Minute recurring usage charge.');
   const [isSubmittingInvoice, setIsSubmittingInvoice] = useState<boolean>(false);
 
@@ -190,16 +185,6 @@ export const BillingManagement: React.FC = () => {
     setGenDistributorId(values.distributorId);
     setGenCustomerId(values.customerId);
     setGenTowerId(values.towerId);
-
-    const selectedTower = towers.find(t => t.tower_id === values.towerId);
-    if (selectedTower) {
-      const modelKey = (selectedTower.model || 'SPECTRA').toUpperCase().includes('LUMINA') ? 'LUMINA' : 'SPECTRA';
-      const cfg = DEFAULT_PRICING_CONFIGS[modelKey];
-      if (cfg && cfg.rates.length > 0) {
-        setGenBaseRate(cfg.rates[0].baseRatePerMin);
-        setGenIncRate(cfg.rates[0].incrementalRatePerMin);
-      }
-    }
   };
 
   const handleOpenGenerateModal = () => {
@@ -207,9 +192,6 @@ export const BillingManagement: React.FC = () => {
     const firstTower = towers.find(t => t.customer_id === firstCust)?.tower_id || towers[0]?.tower_id || '';
     setGenCustomerId(firstCust);
     setGenTowerId(firstTower);
-    setGenSurgeriesCount(20);
-    setGenTotalMinutes(1200);
-    setGenDiscountPct(0);
     setIsGenerateModalOpen(true);
   };
 
@@ -222,16 +204,15 @@ export const BillingManagement: React.FC = () => {
 
     const selectedCustomer = customers.find(c => c.customer_id === genCustomerId);
     const selectedTower = towers.find(t => t.tower_id === genTowerId);
-    const towerModel = (selectedTower?.model || 'SPECTRA').toUpperCase().includes('LUMINA') ? 'LUMINA' : 'SPECTRA';
+    if (!selectedTower?.model) {
+      alert('Tower hardware model has not been reported by the Embedded Hub yet.');
+      return;
+    }
+    const towerModel = selectedTower.model.toUpperCase().includes('SPECTRA') ? 'SPECTRA' : 'LUMINA';
+    const cfg = DEFAULT_PRICING_CONFIGS[towerModel];
 
     setIsSubmittingInvoice(true);
     try {
-      const clampedSurgeries = Math.min(5000, Math.max(0, Number(genSurgeriesCount) || 0));
-      const clampedMinutes = Math.min(300000, Math.max(0, Number(genTotalMinutes) || 0));
-      const clampedDiscount = Math.min(100, Math.max(0, Number(genDiscountPct) || 0));
-      const clampedBaseRate = Math.max(0, Number(genBaseRate) || 0);
-      const clampedIncRate = Math.max(0, Number(genIncRate) || 0);
-
       const [year, month] = (genBillingMonth || new Date().toISOString().slice(0, 7)).split('-').map(Number);
       const startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0)).toISOString();
       const lastDay = new Date(Date.UTC(year, month, 0, 23, 59, 59)).getDate();
@@ -247,12 +228,12 @@ export const BillingManagement: React.FC = () => {
         start_date: startDate,
         end_date: endDate,
         status: 'PENDING_APPROVAL',
-        surgeriesCount: clampedSurgeries,
-        totalMinutesUsed: clampedMinutes,
-        ratePerBaseMin: clampedBaseRate,
-        ratePerIncMin: clampedIncRate,
+        surgeriesCount: 0,
+        totalMinutesUsed: 0,
+        ratePerBaseMin: cfg?.rates?.[0]?.baseRatePerMin ?? (towerModel === 'SPECTRA' ? 20 : 16),
+        ratePerIncMin: cfg?.rates?.[0]?.incrementalRatePerMin ?? (towerModel === 'SPECTRA' ? 20 : 16),
         baseMinutesThreshold: 1800,
-        discountPct: clampedDiscount,
+        discountPct: 0,
         notes: genNotes.trim()
       };
 
@@ -260,9 +241,9 @@ export const BillingManagement: React.FC = () => {
       await loadAllData();
       setIsGenerateModalOpen(false);
       setSelectedInvoiceForPrint(newInv);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to generate invoice', err);
-      alert('Failed to generate monthly tax invoice');
+      alert(err?.response?.data?.message || err?.message || 'Failed to generate monthly tax invoice');
     } finally {
       setIsSubmittingInvoice(false);
     }
@@ -635,11 +616,16 @@ export const BillingManagement: React.FC = () => {
 
                     {/* Tower & Surgical Usage */}
                     <td className="py-4 px-4">
-                      <p className="font-bold text-cyan-300">{inv.towerId || (inv as any).tower_id || 'N/A'} ({inv.towerModel || (inv as any).model || 'LUMINA'})</p>
+                      <p className="font-bold text-cyan-300">{inv.towerId || (inv as any).tower_id || 'N/A'}{(inv.towerModel || (inv as any).model) ? ` (${inv.towerModel || (inv as any).model})` : ''}</p>
                       <p className="text-[10px] text-gray-400 mt-0.5">
                         {inv.kind === 'ADVANCE' || (inv.invoiceNumber || '').startsWith('ADV-')
                           ? 'Onboarding Advance'
-                          : `${Number(inv.surgeriesCount ?? (inv as any).surgeries_count ?? 0)} Surgeries • ${Number(inv.totalMinutesUsed ?? (inv as any).total_minutes ?? 0).toLocaleString()} mins`}
+                          : (() => {
+                              const sec = Number(inv.totalDurationSec ?? (inv as any).total_duration_sec ?? 0);
+                              const mins = Number(inv.totalMinutesUsed ?? (inv as any).total_minutes ?? 0);
+                              const durText = sec > 0 ? `${Math.floor(sec / 60)}m ${sec % 60}s (${mins.toLocaleString()} mins)` : `${mins.toLocaleString()} mins`;
+                              return `${Number(inv.surgeriesCount ?? (inv as any).surgeries_count ?? 0)} Surgeries • ${durText}`;
+                            })()}
                       </p>
                     </td>
 

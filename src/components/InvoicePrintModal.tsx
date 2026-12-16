@@ -76,6 +76,15 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
     Boolean(onRecordPayment);
 
   const minutesUsed = Number(invoice.totalMinutesUsed ?? (invoice as any).total_minutes ?? 0);
+  const durationSec = Number(invoice.totalDurationSec ?? (invoice as any).total_duration_sec ?? 0);
+  const formatUsageTime = (mins: number, sec: number): string => {
+    if (sec > 0) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return s > 0 ? `${m}m ${s}s (${mins.toLocaleString('en-IN')} mins)` : `${m}m (${mins.toLocaleString('en-IN')} mins)`;
+    }
+    return `${mins.toLocaleString('en-IN')} minutes`;
+  };
   const surgeriesCount = Number(invoice.surgeriesCount ?? (invoice as any).surgeries_count ?? 0);
 
   return (
@@ -163,7 +172,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                 <p>Tower {invoice.towerId}{invoice.towerModel ? `, ${invoice.towerModel}` : ''}</p>
                 {!isAdvance && (
                   <p>
-                    {minutesUsed.toLocaleString('en-IN')} minutes, {surgeriesCount}{' '}
+                    {formatUsageTime(minutesUsed, durationSec)}, {surgeriesCount}{' '}
                     {surgeriesCount === 1 ? 'surgery' : 'surgeries'}
                   </p>
                 )}

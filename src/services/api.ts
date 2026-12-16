@@ -270,6 +270,7 @@ export interface Tower {
   serial_number: string | null;
   hub_id?: string | null;
   model: string | null;
+  model_reported?: boolean;
   metadata?: { previous_tower_id?: string; pc_swap_detected_at?: string } | null;
   status: string;
   is_online: boolean;
@@ -1771,8 +1772,6 @@ export const createInvoice = async (req: CreateInvoiceRequest): Promise<Invoice>
     billingMonth: req.billingMonth,
     billing_period_start: req.start_date || req.startDate || defaultStart,
     billing_period_end: req.end_date || req.endDate || defaultEnd,
-    surgical_usage_seconds: Math.round((Number(req.totalMinutesUsed) || 0) * 60),
-    surgeries_count: req.surgeriesCount ?? 0,
     allow_current_month: true,
   };
   const response = await api.post('/portal/billing/invoices', payload);

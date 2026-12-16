@@ -948,7 +948,7 @@ const TowerManagement: React.FC = () => {
           const hasCust = Boolean(tower.customer_id);
           const deployBadge = getDeploymentBadge(hasDist, hasCust);
           const peripherals = tower.peripherals || { camera: false, light: false, pump: false, insufflator: false };
-          const hasModel = Boolean(tower.model);
+          const hasModel = tower.model_reported !== false && Boolean(tower.model);
           const isSpectra = hasModel && (tower.model || '').toUpperCase().includes('SPECTRA');
           const prevSwapTowerId = tower.metadata?.previous_tower_id;
 
